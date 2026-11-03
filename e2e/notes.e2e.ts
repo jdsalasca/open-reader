@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import path from 'node:path'
 
 const BOOK = path.resolve('tests/fixtures/lector.epub')
+const PDF = path.resolve('tests/fixtures/prueba.pdf')
 
 const SIZES = [
   { name: 'compu', width: 1440, height: 900 },
@@ -45,6 +46,13 @@ for (const size of SIZES) {
         () => document.documentElement.scrollWidth - window.innerWidth,
       )
       expect(overflow).toBeLessThanOrEqual(0)
+    })
+
+    test('abre un PDF', async ({ page }) => {
+      await page.goto('/')
+      await page.setInputFiles('input[type=file]', PDF)
+      // el título solo lleva el sufijo cuando el visor logra montar el documento
+      await expect(page).toHaveTitle(/· Open Reader$/, { timeout: 30_000 })
     })
 
     test('subrayar, comentar y borrar', async ({ page }) => {

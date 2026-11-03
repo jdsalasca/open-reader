@@ -5,7 +5,7 @@ const pdfjsPath = path =>
 
 import './vendor/pdfjs/pdf.mjs'
 const pdfjsLib = globalThis.pdfjsLib
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsPath('pdf.worker.mjs')
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsPath('pdf.worker.js')
 
 const fetchText = async url => await (await fetch(url)).text()
 

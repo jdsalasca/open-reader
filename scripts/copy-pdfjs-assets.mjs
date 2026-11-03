@@ -19,7 +19,9 @@ mkdirSync(to, { recursive: true })
 const version = JSON.parse(readFileSync(join(from, 'package.json'), 'utf8')).version
 
 for (const [src, dest] of [
-  ['build/pdf.worker.mjs', 'pdf.worker.mjs'],
+  // .js, no .mjs: hay servidores que devuelven application/octet-stream para
+  // .mjs y el navegador rechaza el módulo (los PDF no abren).
+  ['build/pdf.worker.mjs', 'pdf.worker.js'],
   ['cmaps', 'cmaps'],
   ['standard_fonts', 'standard_fonts'],
 ]) {
