@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import path from 'node:path'
 
 const BOOK = path.resolve('tests/fixtures/lector.epub')
+const LONG_BOOK = path.resolve('tests/fixtures/libro-largo.epub')
 const PDF = path.resolve('tests/fixtures/prueba.pdf')
 
 const SIZES = [
@@ -28,9 +29,9 @@ async function selectParagraph(page: Page, index: number) {
   await page.locator('.selbar').waitFor({ state: 'visible' })
 }
 
-async function openBook(page: Page) {
+async function openBook(page: Page, file = BOOK) {
   await page.goto('/')
-  await page.setInputFiles('input[type=file]', BOOK)
+  await page.setInputFiles('input[type=file]', file)
   await page.waitForSelector('foliate-view', { timeout: 30_000 })
   await page.waitForTimeout(1500)
 }
@@ -78,6 +79,23 @@ for (const size of SIZES) {
       await page.setInputFiles('input[accept*=".eridu"]', file)
       await expect(page.locator('li.card')).toHaveCount(1)
       await expect(page.locator('.notice')).toHaveCount(0)
+    })
+
+    test('subrayar no cambia de página', async ({ page }) => {
+      await openBook(page, LONG_BOOK)
+      const slider = page.locator('.progress')
+      for (let i = 0; i < 10; i++) {
+        await page.keyboard.press('ArrowRight')
+        await page.waitForTimeout(120)
+      }
+      await page.waitForTimeout(900)
+      const before = await slider.inputValue()
+
+      await selectParagraph(page, 0)
+      await page.locator('.selbar .swatch').first().click()
+      await page.waitForTimeout(1400)
+
+      expect(await slider.inputValue()).toBe(before)
     })
 
     test('subrayar, comentar y borrar', async ({ page }) => {

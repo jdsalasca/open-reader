@@ -25,7 +25,7 @@ export default function TopBar({ file, onExit, actions }: Props) {
           <Icon name="arrow-left" />
         </button>
         <div className="topbar__id">
-          <span className="topbar__title">{book?.title ?? titleFromName(file.name)}</span>
+          <h1 className="topbar__title">{book?.title ?? titleFromName(file.name)}</h1>
           <span className="topbar__meta">
             {book?.author || t('shelf.unknownAuthor')}
             {book ? ` · ${formatOf(file.name)}` : ''}
