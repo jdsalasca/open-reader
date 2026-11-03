@@ -11,6 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "app:build": "npm run build && tauri build --no-bundle",
     "typecheck": "tsc -b --noEmit false --emitDeclarationOnly false"
   },
@@ -22,6 +23,7 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.64.1",
     "@tauri-apps/cli": "^2.12.4",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

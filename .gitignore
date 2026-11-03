@@ -20,3 +20,7 @@ src-tauri/icons/ios
 
 # video y material de difusion
 media/
+
+# playwright
+test-results/
+playwright-report/
