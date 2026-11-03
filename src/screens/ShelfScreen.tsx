@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ACCEPTED } from '../core/book'
 import { pickBookWithHandle, supportsHandles } from '../core/handles'
 import { DONATE_URL, REPO_URL } from '../core/links'
-import { APP_VERSION } from '../core/version'
+import { APP_VERSION, BUILD_DATE } from '../core/version'
 import { relativeTime, percent } from '../core/format'
 import { LOCALES, LOCALE_LABEL, useI18n } from '../i18n/index'
 import type { MessageKey } from '../i18n/es'
@@ -10,6 +10,7 @@ import type { LibraryEntry, Settings } from '../core/types'
 import { Icon } from '../components/Icons'
 import InstallButton from '../components/InstallButton'
 import AppUpdate from '../components/AppUpdate'
+import Dialog from '../ui/Dialog'
 
 interface Props {
   library: LibraryEntry[]
@@ -23,6 +24,7 @@ interface Props {
   onExportAll: () => void
   onImport: (file: File) => void
   onForget: (id: string) => void
+  onForgetAll: () => void
 }
 
 const FORMATS = ['EPUB', 'MOBI', 'AZW3', 'FB2', 'CBZ', 'PDF']
@@ -39,6 +41,7 @@ export default function ShelfScreen({
   onExportAll,
   onImport,
   onForget,
+  onForgetAll,
 }: Props) {
   const { t, locale } = useI18n()
   const input = useRef<HTMLInputElement | null>(null)
@@ -46,6 +49,7 @@ export default function ShelfScreen({
   const gear = useRef<HTMLDivElement | null>(null)
   const [dragging, setDragging] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [clearing, setClearing] = useState(false)
 
   const choose = useCallback(async () => {
     if (supportsHandles()) {
@@ -313,6 +317,11 @@ export default function ShelfScreen({
           <div className="shelf__foot-row">
             <p className="shelf__note">{t('shelf.foot')}</p>
             <div className="shelf__foot-actions">
+              {library.length > 0 && (
+                <button className="btn btn--ghost" type="button" onClick={() => setClearing(true)}>
+                  <Icon name="trash" size={15} /> {t('shelf.clearAll')}
+                </button>
+              )}
               <button className="btn btn--ghost" type="button" onClick={onExportAll}>
                 <Icon name="download" size={15} /> {t('shelf.export')}
               </button>
@@ -341,6 +350,8 @@ export default function ShelfScreen({
             <span className="shelf__sign-mark" aria-hidden="true" />
             <span>OPEN READER v{APP_VERSION}</span>
             <span className="shelf__sign-sep">·</span>
+            <span>{BUILD_DATE}</span>
+            <span className="shelf__sign-sep">·</span>
             <a href={DONATE_URL} target="_blank" rel="noreferrer noopener">
               <Icon name="heart-filled" size={11} /> {t('shelf.support')}
             </a>
@@ -357,6 +368,31 @@ export default function ShelfScreen({
           <span>{t('shelf.veil')}</span>
         </div>
       )}
+
+      <Dialog
+        open={clearing}
+        title={t('shelf.clearTitle')}
+        onClose={() => setClearing(false)}
+        actions={
+          <>
+            <button className="btn btn--ghost" type="button" onClick={() => setClearing(false)}>
+              {t('note.cancel')}
+            </button>
+            <button
+              className="btn btn--danger"
+              type="button"
+              onClick={() => {
+                setClearing(false)
+                onForgetAll()
+              }}
+            >
+              {t('shelf.clearYes')}
+            </button>
+          </>
+        }
+      >
+        <p className="dialog__text">{t('shelf.clearBody', { n: library.length })}</p>
+      </Dialog>
     </div>
   )
 }

@@ -12,6 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "budget": "node scripts/check-budget.mjs",
+    "fonts": "node scripts/fetch-fonts.mjs",
     "app:build": "npm run build && tauri build --no-bundle",
     "typecheck": "tsc -b --noEmit false --emitDeclarationOnly false"
   },

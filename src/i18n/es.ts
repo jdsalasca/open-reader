@@ -20,6 +20,10 @@ export const es = {
   'shelf.steps.3.title': 'Vuelve cuando quieras',
   'shelf.steps.3.text': 'Abre el mismo archivo y todo sigue donde lo dejaste.',
   'shelf.forget': 'Quitar de la estantería',
+  'shelf.clearAll': 'Vaciar estantería',
+  'shelf.clearTitle': 'Vaciar la estantería',
+  'shelf.clearBody': 'Se quitan {n} libros de la estantería. Los archivos y las notas de este equipo no se borran.',
+  'shelf.clearYes': 'Sí, vaciar',
   'shelf.reopen': 'Abrir de nuevo',
   'shelf.foot':
     'Tus notas viven en este navegador, asociadas a la huella del archivo. Exporta un .eridu para llevarlas a otro equipo y vuelve a importarlo aquí.',

@@ -103,6 +103,15 @@ export default function App() {
     setLibrary(listLibrary())
   }, [])
 
+  // vaciar la estantería, no el equipo: los libros y sus notas siguen guardados
+  const forgetAll = useCallback(() => {
+    for (const entry of listLibrary()) {
+      removeFromLibrary(entry.id)
+      void forgetFile(entry.id)
+    }
+    setLibrary(listLibrary())
+  }, [])
+
   const t = useMemo(() => {
     const locale = resolveLocale(settings.language)
     return (key: MessageKey, vars?: Record<string, string | number>) =>
@@ -138,6 +147,7 @@ export default function App() {
               onExportAll={exportAll}
               onImport={importAll}
               onForget={forget}
+              onForgetAll={forgetAll}
             />
           )}
         </ErrorBoundary>

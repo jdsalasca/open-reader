@@ -22,6 +22,10 @@ export const en: Record<MessageKey, string> = {
   'shelf.steps.3.title': 'Come back any time',
   'shelf.steps.3.text': 'Open the same file and everything is where you left it.',
   'shelf.forget': 'Remove from shelf',
+  'shelf.clearAll': 'Empty the shelf',
+  'shelf.clearTitle': 'Empty the shelf',
+  'shelf.clearBody': 'This removes {n} books from the shelf. Files and notes on this machine are kept.',
+  'shelf.clearYes': 'Yes, empty it',
   'shelf.reopen': 'Open again',
   'shelf.foot':
     'Your notes live in this browser, tied to the file fingerprint. Export a .eridu to carry them to another machine and import it back here.',

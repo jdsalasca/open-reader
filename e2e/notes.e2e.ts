@@ -55,6 +55,31 @@ for (const size of SIZES) {
       await expect(page).toHaveTitle(/· Open Reader$/, { timeout: 30_000 })
     })
 
+    test('vaciar la estantería', async ({ page }) => {
+      await openBook(page)
+      await page.locator('.topbar .topbar__left button').first().click()
+      await expect(page.locator('li.card')).toHaveCount(1)
+
+      await page.locator('.shelf__foot-actions button').first().click()
+      const dialog = page.locator('dialog[open]')
+      await dialog.locator('.btn--danger').click()
+      await expect(page.locator('li.card')).toHaveCount(0)
+    })
+
+    test('exporta e importa las notas', async ({ page }) => {
+      await openBook(page)
+      await page.locator('.topbar .topbar__left button').first().click()
+      await expect(page.locator('li.card')).toHaveCount(1)
+
+      const download = page.waitForEvent('download')
+      await page.locator('.shelf__foot-actions button').nth(1).click()
+      const file = await (await download).path()
+
+      await page.setInputFiles('input[accept*=".eridu"]', file)
+      await expect(page.locator('li.card')).toHaveCount(1)
+      await expect(page.locator('.notice')).toHaveCount(0)
+    })
+
     test('subrayar, comentar y borrar', async ({ page }) => {
       await openBook(page)
 
