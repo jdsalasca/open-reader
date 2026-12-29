@@ -81,7 +81,7 @@
 
 .topbar__chapter-label {
   position: relative;
-  max-width: 34ch;
+  max-width: min(58ch, 44vw);
   overflow: hidden;
   padding: 0 24px;
   color: var(--ink-2);
@@ -165,6 +165,45 @@
     flex: 1;
     min-width: 0;
   }
+}
+
+// Running folio printed in the bottom margin of the page (the paginator
+// reserves 48px there), aligned with the text block of single or spread pages.
+.stage__folio {
+  position: absolute;
+  inset: auto 0 12px;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 28px;
+  padding-inline: 8.8%;
+  color: var(--ink-3);
+  font-family: var(--f-mono);
+  font-size: 8.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+
+  span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.stage__folio-title {
+  max-width: 44%;
+}
+
+.stage__folio-meta {
+  max-width: 52%;
+  text-align: right;
+}
+
+.stage__sheet--spread .stage__folio {
+  padding-inline: 3.2%;
 }
 
 // A ribbon hanging from the top of the sheet marks a bookmarked page.

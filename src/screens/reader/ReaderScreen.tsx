@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n'
 import { Icon } from '../../components/Icons'
 import { highlightFrom } from '../../core/annotation'
 import { formatOf } from '../../core/book'
+import { percent } from '../../core/format'
 import { spreadSheetWidth } from '../../core/reading'
 import { EMPTY_PROGRESS, loadBook, saveBook, touchLibrary } from '../../core/storage'
 import { keepScreenAwake } from '../../core/wakeLock'
@@ -214,6 +215,10 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
     settings.spread === 'double' &&
     Boolean(info) &&
     (Boolean(info?.fixedLayout) || settings.flow === 'paginated')
+
+  // Running folio in the page margin: only makes sense for reflowable
+  // paginated text, where the engine reserves a bottom margin for it.
+  const showFolio = ready && Boolean(info) && !info?.fixedLayout && settings.flow === 'paginated'
 
   const store: ReaderStore = {
     book: info,
@@ -441,6 +446,16 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
               <div className="stage__view" ref={foliate.containerRef} />
               {spreadActive && <span className="stage__spine" aria-hidden="true" />}
               {bookmarked && <span className="stage__ribbon" aria-hidden="true" />}
+              {showFolio && (
+                <div className="stage__folio" aria-hidden="true">
+                  <span className="stage__folio-title">{info?.title}</span>
+                  <span className="stage__folio-meta">
+                    {[location?.chapter, percent(location?.fraction ?? 0)]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </div>
+              )}
               {registry.pages.map((Page, index) => (
                 <Page key={index} />
               ))}

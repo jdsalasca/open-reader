@@ -107,14 +107,16 @@
     linear-gradient(
       90deg,
       transparent calc(50% - 1px),
-      color-mix(in srgb, var(--ink) 16%, transparent) calc(50% - 1px) calc(50% + 1px),
+      color-mix(in srgb, var(--ink) 22%, transparent) calc(50% - 1px) calc(50% + 1px),
       transparent calc(50% + 1px)
     ),
     linear-gradient(
       90deg,
-      transparent calc(50% - 30px),
-      color-mix(in srgb, var(--ink) 9%, transparent) 50%,
-      transparent calc(50% + 30px)
+      transparent calc(50% - 46px),
+      color-mix(in srgb, var(--ink) 7%, transparent) calc(50% - 12px),
+      color-mix(in srgb, var(--ink) 14%, transparent) 50%,
+      color-mix(in srgb, var(--ink) 7%, transparent) calc(50% + 12px),
+      transparent calc(50% + 46px)
     );
 }
 

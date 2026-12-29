@@ -267,6 +267,7 @@ test.describe('dos páginas y animación', () => {
     await page.getByRole('button', { name: 'Dos', exact: true }).click()
     await expect(page.locator('.stage__sheet')).toHaveClass(/stage__sheet--spread/)
     await expect.poll(gap).toBe('6%')
+    await expect(page.locator('.stage__folio')).toBeVisible()
 
     await page.getByRole('button', { name: 'Una', exact: true }).click()
     await expect(page.locator('.stage__sheet')).not.toHaveClass(/stage__sheet--spread/)
@@ -304,6 +305,26 @@ test.describe('dos páginas y animación', () => {
       .toBe(2)
   })
 
+  test('el folio muestra título, capítulo y progreso sin cortar la cabecera', async ({ page }) => {
+    await useSpanish(page)
+    await openBook(page)
+    const folio = page.locator('.stage__folio')
+    await expect(folio).toBeVisible()
+    await expect(folio).toContainText('El taller de papel')
+    await expect(folio).toContainText('Leer es un acto de resistencia')
+    await expect(folio).toContainText('%')
+    const fits = await page
+      .locator('.topbar__chapter-label')
+      .evaluate((el) => el.scrollWidth <= el.clientWidth)
+    expect(fits).toBe(true)
+
+    await page.getByRole('tab', { name: 'Ajustes' }).click()
+    await page.getByRole('button', { name: 'Scroll', exact: true }).click()
+    await expect(page.locator('.stage__folio')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Páginas', exact: true }).click()
+    await expect(page.locator('.stage__folio')).toBeVisible()
+  })
+
   test('el PDF pasa a dos páginas y vuelve a una', async ({ page }) => {
     await useSpanish(page)
     await page.goto('/')
@@ -313,6 +334,7 @@ test.describe('dos páginas y animación', () => {
     // A PDF without a table of contents shows the page number, not "Cover"/"no location".
     await expect(page.locator('.statusbar__readout')).toContainText('pág. 1')
     await expect(page.locator('.topbar__chapter-label')).toContainText('pág. 1')
+    await expect(page.locator('.stage__folio')).toHaveCount(0)
     const spread = () =>
       page.evaluate(() => {
         const view = document.querySelector('foliate-view') as unknown as {
