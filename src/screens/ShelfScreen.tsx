@@ -8,6 +8,7 @@ import { LOCALES, LOCALE_LABEL, useI18n } from '../i18n/index'
 import type { MessageKey } from '../i18n/es'
 import type { LibraryEntry, Settings } from '../core/types'
 import { Icon } from '../components/Icons'
+import BookCover from '../components/BookCover'
 import InstallButton from '../components/InstallButton'
 import AppUpdate from '../components/AppUpdate'
 import Dialog from '../ui/Dialog'
@@ -265,19 +266,24 @@ export default function ShelfScreen({
             <ul className="cards">
               {library.map((entry) => (
                 <li key={entry.id} className="card">
-                  <div className="card__top">
-                    <span className="card__format">{entry.format}</span>
-                    <button
-                      className="icon-btn icon-btn--ghost"
-                      type="button"
-                      title={t('shelf.forget')}
-                      onClick={() => onForget(entry.id)}
-                    >
-                      <Icon name="trash" size={15} />
-                    </button>
+                  <div className="card__body">
+                    <BookCover title={entry.title} author={entry.author} />
+                    <div className="card__info">
+                      <div className="card__top">
+                        <span className="card__format">{entry.format}</span>
+                        <button
+                          className="icon-btn icon-btn--ghost"
+                          type="button"
+                          title={t('shelf.forget')}
+                          onClick={() => onForget(entry.id)}
+                        >
+                          <Icon name="trash" size={15} />
+                        </button>
+                      </div>
+                      <h3 className="card__title">{entry.title}</h3>
+                      <p className="card__author">{entry.author || t('shelf.unknownAuthor')}</p>
+                    </div>
                   </div>
-                  <h3 className="card__title">{entry.title}</h3>
-                  <p className="card__author">{entry.author || t('shelf.unknownAuthor')}</p>
                   <div className="card__meter" aria-hidden="true">
                     <span style={{ width: `${Math.round(entry.fraction * 100)}%` }} />
                   </div>

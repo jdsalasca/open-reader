@@ -10,6 +10,11 @@ body,
   height: 100%;
 }
 
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+
 body {
   margin: 0;
   background: var(--bg);

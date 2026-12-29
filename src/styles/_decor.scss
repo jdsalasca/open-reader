@@ -110,6 +110,10 @@
     box-shadow: none;
   }
 
+  .cover {
+    border-radius: 0;
+  }
+
   .card:hover {
     transform: translateY(-1px);
   }

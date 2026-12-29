@@ -337,6 +337,7 @@
   box-shadow: var(--shadow-1);
   transition:
     border-color 0.15s var(--ease),
+    box-shadow 0.15s var(--ease),
     transform 0.15s var(--ease);
 
   &::after {
@@ -352,8 +353,84 @@
 
   &:hover {
     border-color: var(--ink-3);
+    box-shadow: 0 12px 24px -18px rgba(40, 28, 10, 0.6);
     transform: translateY(-1px);
   }
+}
+
+.card__body {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  align-items: flex-start;
+  padding-bottom: 10px;
+}
+
+.card__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cover {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  width: 60px;
+  height: 84px;
+  padding: 9px 7px 7px 11px;
+  overflow: hidden;
+  border-radius: 1px 3px 3px 1px;
+  background: var(--cover-bg);
+  color: var(--cover-ink);
+  box-shadow:
+    inset 4px 0 0 -2px rgba(0, 0, 0, 0.32),
+    inset 8px 0 6px -6px rgba(255, 255, 255, 0.16),
+    0 2px 5px rgba(0, 0, 0, 0.25);
+
+  &::before {
+    content: '';
+    width: 14px;
+    height: 2px;
+    margin-bottom: 5px;
+    background: currentColor;
+    opacity: 0.55;
+  }
+
+  &::after {
+    content: '';
+    width: 22px;
+    height: 1px;
+    margin-top: 5px;
+    background: currentColor;
+    opacity: 0.35;
+  }
+}
+
+.cover__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--f-read);
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 1.22;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.cover__author {
+  margin-top: auto;
+  overflow: hidden;
+  font-family: var(--f-mono);
+  font-size: 5.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.78;
 }
 
 .card__top {
@@ -372,16 +449,23 @@
 }
 
 .card__title {
+  display: -webkit-box;
+  overflow: hidden;
   margin-top: 2px;
   font-family: var(--f-display);
   font-size: 1.12rem;
   font-weight: 700;
   line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .card__author {
+  overflow: hidden;
   color: var(--ink-3);
   font-size: 0.85rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .card__meter {
