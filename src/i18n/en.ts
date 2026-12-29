@@ -2,6 +2,7 @@ import type { MessageKey } from './es'
 
 export const en: Record<MessageKey, string> = {
   'shelf.kicker': 'Local reader · no accounts · no server',
+  'shelf.continue': 'Continue reading',
   'shelf.title1': 'Open a book.',
   'shelf.title2': 'Make it yours.',
   'shelf.lead':

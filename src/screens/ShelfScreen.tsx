@@ -51,6 +51,7 @@ export default function ShelfScreen({
   const [dragging, setDragging] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
+  const last = library[0]
 
   const choose = useCallback(async () => {
     if (supportsHandles()) {
@@ -190,6 +191,11 @@ export default function ShelfScreen({
 
       <main className="shelf__main">
         <section className="hero">
+          <div className="hero__art" aria-hidden="true">
+            <span className="hero__book hero__book--a" />
+            <span className="hero__book hero__book--b" />
+            <span className="hero__book hero__book--c" />
+          </div>
           <p className="kicker">{t('shelf.kicker')}</p>
           <h1 className="hero__title">
             {t('shelf.title1')}
@@ -197,6 +203,27 @@ export default function ShelfScreen({
             <em>{t('shelf.title2')}</em>
           </h1>
           <p className="hero__lead">{t('shelf.lead')}</p>
+          {last && (
+            <button
+              className="hero__resume"
+              type="button"
+              onClick={async () => {
+                if (!(await onOpenRecent(last))) void choose()
+              }}
+            >
+              <BookCover title={last.title} author={last.author} small />
+              <span className="hero__resume-text">
+                <span className="hero__resume-label">{t('shelf.continue')}</span>
+                <span className="hero__resume-title">{last.title}</span>
+                <span className="hero__resume-meta">
+                  {percent(last.fraction)} · {last.author || t('shelf.unknownAuthor')}
+                </span>
+              </span>
+              <span className="hero__resume-go" aria-hidden="true">
+                <Icon name="chevron-right" size={16} />
+              </span>
+            </button>
+          )}
         </section>
 
         <section className="drop">

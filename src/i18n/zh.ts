@@ -2,6 +2,7 @@ import type { MessageKey } from './es'
 
 export const zh: Record<MessageKey, string> = {
   'shelf.kicker': '本地阅读器 · 无需账号 · 无服务器',
+  'shelf.continue': '继续阅读',
   'shelf.title1': '打开一本书。',
   'shelf.title2': '让它属于你。',
   'shelf.lead':

@@ -218,6 +218,27 @@
   }
 }
 
+.dialog[open] .dialog__box {
+  animation: dialog-in 0.18s var(--ease);
+}
+
+.dialog[open]::backdrop {
+  animation: dialog-fade 0.2s ease;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@keyframes dialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 .dialog__box {
   display: grid;
   gap: 14px;

@@ -32,7 +32,8 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
   trabajo, con cita textual, capítulo y nota.
 - **Reabrir con un clic.** Al elegir un libro el navegador recuerda el archivo;
   la próxima vez basta pulsar la tarjeta de la estantería, sin volver a buscarlo.
-  Cada libro recibe una portada propia y estable, generada a partir del título.
+  Cada libro recibe una portada propia y estable, generada a partir del título,
+  y la portada ofrece **Continuar leyendo** con el último libro y su progreso.
 - **Tres idiomas.** Español, English y 简体中文, con detección automática del
   idioma del dispositivo. La tuerca de la portada cambia idioma y tema.
 - **Dos personalidades.** *Papel* (claro): textura de papel verjurado, cinta

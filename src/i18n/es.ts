@@ -1,5 +1,6 @@
 export const es = {
   'shelf.kicker': 'Lector local · sin cuentas · sin servidor',
+  'shelf.continue': 'Continuar leyendo',
   'shelf.title1': 'Abre un libro.',
   'shelf.title2': 'Hazlo tuyo.',
   'shelf.lead':

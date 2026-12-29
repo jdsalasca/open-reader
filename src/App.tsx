@@ -45,9 +45,18 @@ export default function App() {
     void requestPersistence()
   }, [])
 
-  const patchSettings = useCallback((patch: Partial<Settings>) => {
-    setSettings((current) => ({ ...current, ...patch }))
-  }, [])
+  const patchSettings = useCallback(
+    (patch: Partial<Settings>) => {
+      if (patch.theme && patch.theme !== settings.theme) {
+        // Brief cross-fade so switching personality feels like a light change.
+        const root = document.documentElement
+        root.classList.add('theme-anim')
+        window.setTimeout(() => root.classList.remove('theme-anim'), 360)
+      }
+      setSettings((current) => ({ ...current, ...patch }))
+    },
+    [settings.theme],
+  )
 
   const openFile = useCallback(async (file: File, handle?: FileSystemFileHandle) => {
     setBusy(true)

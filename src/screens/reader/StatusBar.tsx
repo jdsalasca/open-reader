@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Icon } from '../../components/Icons'
 import { percent } from '../../core/format'
 import { useI18n } from '../../i18n'
@@ -15,6 +15,8 @@ export default function StatusBar() {
     setScrub(null)
   }
 
+  const value = scrub ?? Math.round((location?.fraction ?? 0) * 1000)
+
   return (
     <footer className="statusbar">
       <button
@@ -30,7 +32,8 @@ export default function StatusBar() {
         type="range"
         min={0}
         max={1000}
-        value={scrub ?? Math.round((location?.fraction ?? 0) * 1000)}
+        value={value}
+        style={{ '--p': `${value / 10}%` } as CSSProperties}
         onChange={(event) => setScrub(Number(event.target.value))}
         onPointerUp={commit}
         onKeyUp={commit}

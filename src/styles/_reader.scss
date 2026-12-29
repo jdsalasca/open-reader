@@ -23,9 +23,20 @@
     position: absolute;
     inset: 0 0 auto;
     height: 2px;
-    background: linear-gradient(90deg, var(--accent), transparent 45%);
-    opacity: 0.6;
+    background: var(--rule);
+    opacity: 0.55;
   }
+}
+
+.topbar__progress {
+  position: absolute;
+  inset: 0 auto auto 0;
+  height: 2px;
+  max-width: 100%;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 45%, transparent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 50%, transparent);
+  transition: width 0.4s var(--ease);
+  pointer-events: none;
 }
 
 .topbar__left {
@@ -69,17 +80,35 @@
 }
 
 .topbar__chapter-label {
-  max-width: 32ch;
+  position: relative;
+  max-width: 34ch;
   overflow: hidden;
-  padding: 3px 9px;
-  border: 1px solid var(--rule-2);
+  padding: 0 24px;
   color: var(--ink-2);
   font-family: var(--f-mono);
   font-size: 9.5px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
   text-overflow: ellipsis;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 16px;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  &::before {
+    left: 0;
+  }
+
+  &::after {
+    right: 0;
+  }
 }
 
 .topbar__actions {
@@ -221,7 +250,7 @@
 
   &::-webkit-slider-runnable-track {
     height: 4px;
-    background: var(--rule-2);
+    background: linear-gradient(90deg, var(--accent) 0 var(--p, 0%), var(--rule-2) var(--p, 0%) 100%);
   }
 
   &::-webkit-slider-thumb {
@@ -235,7 +264,7 @@
 
   &::-moz-range-track {
     height: 4px;
-    background: var(--rule-2);
+    background: linear-gradient(90deg, var(--accent) 0 var(--p, 0%), var(--rule-2) var(--p, 0%) 100%);
   }
 
   &::-moz-range-thumb {

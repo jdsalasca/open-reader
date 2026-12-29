@@ -272,6 +272,17 @@ kbd {
   animation: spin 0.8s linear infinite;
 }
 
+// Only while the theme changes: one short, calm colour fade over the chrome.
+:root.theme-anim *,
+:root.theme-anim *::before,
+:root.theme-anim *::after {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -194,6 +194,29 @@ test.describe('teclado y estantería', () => {
     await expect.poll(storedFraction).toBeGreaterThan(0)
   })
 
+  test('la portada ofrece continuar el último libro', async ({ page }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'openreader.v1.library',
+        JSON.stringify([
+          {
+            id: 'a',
+            title: 'Cien años de soledad',
+            author: 'García Márquez',
+            format: 'EPUB',
+            fraction: 0.62,
+            lastOpenedAt: Date.now(),
+          },
+        ]),
+      ),
+    )
+    await page.goto('/')
+    const resume = page.locator('.hero__resume')
+    await expect(resume).toBeVisible()
+    await expect(resume).toContainText('Cien años de soledad')
+    await expect(page.locator('.hero__art')).toHaveCount(1)
+  })
+
   test('limpiar la búsqueda vacía también el campo', async ({ page }) => {
     await openBook(page)
     await page.locator('.rail__tabs button').nth(1).click()

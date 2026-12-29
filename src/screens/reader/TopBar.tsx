@@ -24,8 +24,15 @@ export default function TopBar({ file, onExit, actions }: Props) {
     location?.chapter ||
     (book?.fixedLayout && location ? t('reader.page', { n: location.index + 1 }) : t('reader.cover'))
 
+  const read = Math.max(0, Math.min(1, location?.fraction ?? 0))
+
   return (
     <header className="topbar">
+      <span
+        className="topbar__progress"
+        style={{ width: `${Math.round(read * 100)}%` }}
+        aria-hidden="true"
+      />
       <div className="topbar__left">
         <button className="icon-btn" type="button" onClick={onExit} title={t('reader.back')}>
           <Icon name="arrow-left" />
