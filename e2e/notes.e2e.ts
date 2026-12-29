@@ -136,6 +136,21 @@ test.describe('teclado y estantería', () => {
     await expect.poll(() => page.locator('.rail').count()).not.toBe(before)
   })
 
+  test('la ayuda muestra los atajos y el marcador cuelga una cinta', async ({ page }) => {
+    await useSpanish(page)
+    await openBook(page)
+    await page.keyboard.press('?')
+    const dialog = page.locator('dialog[open]')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.locator('kbd').first()).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await page.keyboard.press('b')
+    await expect(page.locator('.stage__ribbon')).toHaveCount(1)
+    await page.keyboard.press('b')
+    await expect(page.locator('.stage__ribbon')).toHaveCount(0)
+  })
+
   test('soltar un libro sobre la zona de carga lo abre una sola vez', async ({ page }) => {
     const bytes = fs.readFileSync(BOOK).toString('base64')
     await page.addInitScript(() => {

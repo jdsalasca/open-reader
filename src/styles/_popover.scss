@@ -249,6 +249,58 @@
   box-shadow: 0 40px 90px -44px #000;
 }
 
+.keys {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+
+  div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--rule-2);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    color: var(--ink-3);
+    font-family: var(--f-mono);
+    font-size: 10px;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    text-align: right;
+  }
+}
+
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 3px 6px;
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .dialog__head {
   display: flex;
   align-items: center;

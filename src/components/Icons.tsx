@@ -30,6 +30,7 @@ export type IconName =
   | 'gear'
   | 'eye'
   | 'eye-off'
+  | 'help'
 
 const PATHS: Record<IconName, React.ReactNode> = {
   'arrow-left': <path d="M12 5 5 12l7 7M5 12h14" />,
@@ -117,6 +118,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
       <circle cx="12" cy="12" r="3" />
       <path d="M4 4l16 16" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.8-2.7 2-2.7 3.6" />
+      <path d="M12 17h.01" />
     </>
   ),
 }

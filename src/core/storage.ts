@@ -145,6 +145,14 @@ function sanitizeProgress(value: unknown): BookProgress {
 export function loadSettings(): Settings {
   const saved = read<Partial<Settings>>(SETTINGS_KEY)
   const merged: Settings = { ...DEFAULT_SETTINGS, ...(saved ?? {}) }
+  // First visit: follow the system's dark preference; afterwards the reader decides.
+  if (
+    !saved &&
+    typeof globalThis.matchMedia === 'function' &&
+    globalThis.matchMedia('(prefers-color-scheme: dark)').matches
+  ) {
+    merged.theme = 'industrial'
+  }
   if ((saved?.version ?? 1) < 2) {
     // names changed when the industrial theme replaced the old dark one, and
     // the default reading face moved from the book's own to Descanso

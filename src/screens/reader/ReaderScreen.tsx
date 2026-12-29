@@ -20,6 +20,7 @@ import { createRegistry } from '../../viewer/plugins/registry'
 import { plugins } from '../../viewer/plugins'
 import { SEARCH_TAB } from '../../features/search/plugin'
 import { useFoliate, type BookInfo, type Rect } from '../../viewer/useFoliate'
+import Dialog from '../../ui/Dialog'
 import BookPanel from './BookPanel'
 import StatusBar from './StatusBar'
 import TopBar from './TopBar'
@@ -88,6 +89,7 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
   })
   const [note, setNote] = useState<NoteDraft | null>(null)
   const [quote, setQuote] = useState<QuoteDraft | null>(null)
+  const [help, setHelp] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const [fullscreen, setFullscreen] = useState(false)
   const handlerRef = useRef<(event: KeyboardEvent) => void>(() => undefined)
@@ -353,6 +355,12 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
     }
     if (registry.key(store, event)) return
 
+    if (key === '?') {
+      event.preventDefault()
+      setHelp(true)
+      return
+    }
+
     const goNext = () => {
       event.preventDefault()
       foliate.next()
@@ -404,10 +412,14 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
     return () => window.removeEventListener('keydown', handler)
   }, [])
 
+  const bookmarked =
+    Boolean(location?.cfi) &&
+    annotations.some((item) => item.kind === 'bookmark' && item.cfi === location?.cfi)
+
   return (
     <ReaderProvider value={store}>
       <div className={`reader${panel.open ? ' is-rail-open' : ''}`}>
-        <TopBar file={file} onExit={onExit} actions={registry.actions} />
+        <TopBar file={file} onExit={onExit} onHelp={() => setHelp(true)} actions={registry.actions} />
 
         <div className="reader__body">
           {panel.open && <BookPanel tabs={registry.tabs} />}
@@ -428,6 +440,7 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
             >
               <div className="stage__view" ref={foliate.containerRef} />
               {spreadActive && <span className="stage__spine" aria-hidden="true" />}
+              {bookmarked && <span className="stage__ribbon" aria-hidden="true" />}
               {registry.pages.map((Page, index) => (
                 <Page key={index} />
               ))}
@@ -480,6 +493,72 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
         {registry.overlays.map((Overlay, index) => (
           <Overlay key={index} />
         ))}
+
+        <Dialog
+          open={help}
+          title={t('help.title')}
+          hint={t('help.hint')}
+          onClose={() => setHelp(false)}
+          actions={
+            <button className="btn btn--ghost" type="button" onClick={() => setHelp(false)}>
+              {t('pop.close')}
+            </button>
+          }
+        >
+          <dl className="keys">
+            <div>
+              <dt>
+                <kbd>←</kbd>
+                <kbd>→</kbd>
+                <kbd>{t('help.space')}</kbd>
+              </dt>
+              <dd>{t('help.pages')}</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd>{t('help.home')}</kbd>
+                <kbd>{t('help.end')}</kbd>
+              </dt>
+              <dd>{t('help.ends')}</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd>Ctrl</kbd> + <kbd>F</kbd>
+              </dt>
+              <dd>{t('help.search')}</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd>B</kbd>
+              </dt>
+              <dd>{t('help.bookmark')}</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd>T</kbd>
+              </dt>
+              <dd>{t('help.theme')}</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd>F</kbd>
+              </dt>
+              <dd>{t('help.fullscreen')}</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd>Esc</kbd>
+              </dt>
+              <dd>{t('help.escape')}</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd>?</kbd>
+              </dt>
+              <dd>{t('help.help')}</dd>
+            </div>
+          </dl>
+        </Dialog>
 
         {toast && <div className="toast">{toast}</div>}
       </div>

@@ -7,10 +7,11 @@ import { useReader } from '../../viewer/ReaderContext'
 interface Props {
   file: File
   onExit: () => void
+  onHelp: () => void
   actions: ComponentType[]
 }
 
-export default function TopBar({ file, onExit, actions }: Props) {
+export default function TopBar({ file, onExit, onHelp, actions }: Props) {
   const { t } = useI18n()
   const { book, location, settings, patchSettings, panel, togglePanel, fullscreen, toggleFullscreen } =
     useReader()
@@ -54,6 +55,9 @@ export default function TopBar({ file, onExit, actions }: Props) {
         {actions.map((Action, index) => (
           <Action key={index} />
         ))}
+        <button className="icon-btn" type="button" onClick={onHelp} title={t('help.title')}>
+          <Icon name="help" />
+        </button>
         <button className="icon-btn" type="button" onClick={toggleTheme} title={t('reader.theme')}>
           <Icon name={settings.theme === 'industrial' ? 'sun' : 'moon'} />
         </button>

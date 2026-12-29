@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   DEFAULT_SETTINGS,
   EMPTY_PROGRESS,
@@ -41,6 +41,17 @@ describe('settings', () => {
   it('survives corrupt json', () => {
     localStorage.setItem('openreader.v1.settings', '{not json')
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS)
+  })
+
+  it('follows the system dark preference on a first visit only', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    try {
+      expect(loadSettings().theme).toBe('industrial')
+      saveSettings({ ...DEFAULT_SETTINGS, theme: 'paper' })
+      expect(loadSettings().theme).toBe('paper')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 

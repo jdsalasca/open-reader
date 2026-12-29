@@ -222,6 +222,9 @@ export default function ShelfScreen({
               <span className="hero__resume-go" aria-hidden="true">
                 <Icon name="chevron-right" size={16} />
               </span>
+              <span className="hero__resume-meter" aria-hidden="true">
+                <span style={{ width: `${Math.round(last.fraction * 100)}%` }} />
+              </span>
             </button>
           )}
         </section>
