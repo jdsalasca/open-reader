@@ -109,11 +109,13 @@ Decisiones conscientes:
 - **Doble página**: en reflowable es el paginador en dos columnas
   (`max-inline-size` nominal y `gap` 6 %, ver `spreadNominalWidth`); en
   fixed-layout se cambia `rendition.spread` a `both`/`none` y se reabre el libro.
-- **Animación de página**: View Transitions sobre `.stage__sheet` en reflowable
-  (el snapshot sí incluye el iframe). En fixed-layout los canvas de pdf.js se
-  pintan con `requestAnimationFrame`, que se pausa dentro del callback de la
-  transición: por eso `swingTurn` inclina la hoja viva con Web Animations.
-  `prefers-reduced-motion` o el ajuste apagado saltan la animación.
+- **Animación de página**: View Transitions sobre `.stage__sheet` (el snapshot
+  incluye el iframe). Dentro del callback de actualización `requestAnimationFrame`
+  se pausa y pdf.js pinta con rAF: `withTimerFrames` lo cambia por timers
+  mientras se pintan las páginas fijas, así el snapshot nuevo no sale en blanco.
+  El grupo se recorta con `clip-path: inset(0)` (`overflow: clip` en el grupo lo
+  descarta Chromium) y la hoja vieja lleva `z-index: 2` para ir encima de la
+  nueva. `prefers-reduced-motion` o el ajuste apagado saltan la animación.
 - **CFI en PDF**: el texto vive en la capa `.textLayer`; seleccionar un nodo
   entero da CFIs vacíos. `readSelection` baja hasta el nodo de texto.
 - **Tres clics**: `range.selectNodeContents` no produce CFI útil; se normaliza

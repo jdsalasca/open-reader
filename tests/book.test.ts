@@ -38,9 +38,10 @@ describe('bookStyles', () => {
     const light = bookStyles(DEFAULT_SETTINGS, 'paper')
     const dark = bookStyles(DEFAULT_SETTINGS, 'industrial')
     expect(light).toContain('#fbf6ea')
-    expect(dark).toContain('#d9d3b4')
+    expect(dark).toContain('#1b1c19')
+    expect(dark).toContain('#e4ddc9')
     expect(light).toContain('--overlayer-highlight-blend-mode: multiply')
-    expect(dark).toContain('--overlayer-highlight-blend-mode: multiply')
+    expect(dark).toContain('--overlayer-highlight-blend-mode: screen')
   })
 
   it('honours type settings', () => {

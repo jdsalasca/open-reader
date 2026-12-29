@@ -44,11 +44,11 @@ const READING_THEME: Record<
     opacity: '0.34',
   },
   industrial: {
-    paper: '#d9d3b4',
-    ink: '#2a271d',
-    accent: '#a8332a',
-    blend: 'multiply',
-    opacity: '0.34',
+    paper: '#1b1c19',
+    ink: '#e4ddc9',
+    accent: '#e09a66',
+    blend: 'screen',
+    opacity: '0.42',
   },
 }
 

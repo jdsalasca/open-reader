@@ -103,48 +103,22 @@ async function settle(view: FoliateView): Promise<void> {
 }
 
 /**
- * Fixed-layout pages are canvases/images inside iframes: there is no DOM
- * snapshot to flip, and pdf.js paints on rAF (paused during a view
- * transition). The live sheet tilts away, swaps while tilted, and settles
- * back down like a leaf.
+ * Inside a view-transition update callback requestAnimationFrame is delayed
+ * until the snapshot is taken. pdf.js paints its pages on rAF, so the "after"
+ * snapshot would catch blank canvases. Swap rAF for timers while the fixed
+ * pages render, then restore it.
  */
-async function swingTurn(
-  sheet: HTMLElement | null,
-  forward: boolean,
-  step: () => Promise<void>,
-  view: FoliateView,
-): Promise<void> {
-  if (!sheet || typeof sheet.animate !== 'function') {
-    await step().catch(() => undefined)
-    return
-  }
-  const angle = forward ? -34 : 34
-  const shift = forward ? -1.5 : 1.5
-  const flat: Keyframe = { transform: 'perspective(1800px) rotateY(0deg)', filter: 'brightness(1)' }
-  const tilted: Keyframe = {
-    transform: `perspective(1800px) rotateY(${angle}deg) translateX(${shift}%)`,
-    filter: 'brightness(0.8)',
-  }
-  const timing = (duration: number): KeyframeAnimationOptions => ({
-    duration,
-    easing: 'cubic-bezier(0.3, 0.05, 0.25, 1)',
-    fill: 'forwards',
-  })
-  sheet.style.transformOrigin = forward ? 'left center' : 'right center'
-  const stage = sheet.closest('.stage')
-  stage?.classList.add('is-turning')
+async function withTimerFrames<T>(run: () => Promise<T>): Promise<T> {
+  const raf = window.requestAnimationFrame
+  const caf = window.cancelAnimationFrame
+  window.requestAnimationFrame = (callback: FrameRequestCallback) =>
+    window.setTimeout(() => callback(performance.now()), 0)
+  window.cancelAnimationFrame = (id: number) => window.clearTimeout(id)
   try {
-    const out = sheet.animate([flat, tilted], timing(160))
-    await out.finished.catch(() => undefined)
-    await step().catch(() => undefined)
-    await settle(view)
-    out.cancel()
-    const back = sheet.animate([tilted, flat], timing(240))
-    await back.finished.catch(() => undefined)
-    back.cancel()
+    return await run()
   } finally {
-    sheet.style.transformOrigin = ''
-    stage?.classList.remove('is-turning')
+    window.requestAnimationFrame = raf
+    window.cancelAnimationFrame = caf
   }
 }
 
@@ -493,10 +467,6 @@ export function useFoliate(options: FoliateOptions) {
     root.dataset.spread = sheet?.classList.contains('stage__sheet--spread') ? 'double' : 'single'
 
     try {
-      if (view.isFixedLayout) {
-        await swingTurn(sheet, forward, step, view)
-        return
-      }
       if (typeof document.startViewTransition !== 'function') {
         await step().catch(() => undefined)
         return
@@ -507,8 +477,12 @@ export function useFoliate(options: FoliateOptions) {
       let started = false
       try {
         const transition = document.startViewTransition(async () => {
-          await step().catch(() => undefined)
-          await settle(view)
+          const update = async () => {
+            await step().catch(() => undefined)
+            await settle(view)
+          }
+          if (view.isFixedLayout) await withTimerFrames(update)
+          else await update()
         })
         started = true
         await transition.finished.catch(() => undefined)

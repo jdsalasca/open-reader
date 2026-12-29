@@ -8,68 +8,81 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root),
-::view-transition-group(root),
+::view-transition-group(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+// Keep the turning leaf inside the sheet so it never flies over the chrome.
+// (overflow: clip on the group drops it entirely in Chromium.)
 ::view-transition-group(sheet) {
   animation: none;
+  clip-path: inset(0);
+}
+
+::view-transition-old(sheet),
+::view-transition-new(sheet) {
   mix-blend-mode: normal;
 }
 
 ::view-transition-old(sheet) {
+  z-index: 2;
   animation: none;
   backface-visibility: hidden;
-  mix-blend-mode: normal;
 }
 
 ::view-transition-new(sheet) {
-  mix-blend-mode: normal;
-  animation: or-page-shade 520ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
+  z-index: 1;
+  animation: or-page-shade 420ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
 }
 
 // One page: the whole sheet turns around its binding edge.
 :root[data-turn='next'][data-spread='single']::view-transition-old(sheet) {
   transform-origin: left center;
-  animation: or-page-next 520ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
+  filter: drop-shadow(16px 8px 18px rgba(20, 12, 4, 0.32));
+  animation: or-page-next 420ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
 }
 
 :root[data-turn='prev'][data-spread='single']::view-transition-old(sheet) {
   transform-origin: right center;
-  animation: or-page-prev 520ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
+  filter: drop-shadow(-16px 8px 18px rgba(20, 12, 4, 0.32));
+  animation: or-page-prev 420ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
 }
 
 // Two pages: only the right (next) or left (prev) half turns, around the spine.
 :root[data-turn='next'][data-spread='double']::view-transition-old(sheet) {
   clip-path: inset(0 0 0 50%);
   transform-origin: 50% 50%;
-  animation: or-page-next 520ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
+  animation: or-page-next 420ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
 }
 
 :root[data-turn='prev'][data-spread='double']::view-transition-old(sheet) {
   clip-path: inset(0 50% 0 0);
   transform-origin: 50% 50%;
-  animation: or-page-prev 520ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
+  animation: or-page-prev 420ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
 }
 
 @keyframes or-page-next {
   from {
-    transform: perspective(1800px) rotateY(0deg);
+    transform: perspective(2600px) rotateY(0deg);
   }
   to {
-    transform: perspective(1800px) rotateY(-105deg);
+    transform: perspective(2600px) rotateY(-90deg);
   }
 }
 
 @keyframes or-page-prev {
   from {
-    transform: perspective(1800px) rotateY(0deg);
+    transform: perspective(2600px) rotateY(0deg);
   }
   to {
-    transform: perspective(1800px) rotateY(105deg);
+    transform: perspective(2600px) rotateY(90deg);
   }
 }
 
 @keyframes or-page-shade {
   from {
-    filter: brightness(0.82);
+    filter: brightness(0.92);
   }
   to {
     filter: brightness(1);
@@ -81,11 +94,6 @@
   ::view-transition-new(sheet) {
     animation: none;
   }
-}
-
-// A tilted fixed-layout sheet would swing over the rail and the bars.
-.stage.is-turning {
-  overflow: hidden;
 }
 
 // Two-page paper spread: the gutter down the middle reads as the spine.
