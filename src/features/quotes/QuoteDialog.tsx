@@ -54,7 +54,7 @@ export default function QuoteDialog({
           >
             <Icon name="download" size={15} /> {t('quote.download')}
           </button>
-          <button className="btn btn--accent" type="button" onClick={onSave}>
+          <button className="btn btn--accent" type="button" onClick={onSave} disabled={saved}>
             <Icon name="check" size={15} /> {saved ? t('quote.savedButton') : t('quote.save')}
           </button>
         </>

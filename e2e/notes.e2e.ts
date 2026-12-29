@@ -272,6 +272,9 @@ test.describe('dos páginas y animación', () => {
     await page.setInputFiles('input[type=file]', PDF)
     await page.waitForSelector('foliate-view', { timeout: 30_000 })
     await page.waitForTimeout(1500)
+    // A PDF without a table of contents shows the page number, not "Cover"/"no location".
+    await expect(page.locator('.statusbar__readout')).toContainText('pág. 1')
+    await expect(page.locator('.topbar__chapter-label')).toContainText('pág. 1')
     const spread = () =>
       page.evaluate(() => {
         const view = document.querySelector('foliate-view') as unknown as {

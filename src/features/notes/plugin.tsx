@@ -91,7 +91,9 @@ function NotesPanel() {
                 className="icon-btn icon-btn--ghost"
                 type="button"
                 title={t('notes.delete')}
-                onClick={() => deleteAnnotation(item.id)}
+                onClick={() => {
+                  if (window.confirm(t('reader.confirm.delete'))) deleteAnnotation(item.id)
+                }}
               >
                 <Icon name="trash" size={15} />
               </button>
@@ -125,6 +127,7 @@ function NotesAction() {
 
 /** The margin column: only for the marks painted on screen, only if enabled. */
 function MarginAside() {
+  const { t } = useI18n()
   const { settings, location, annotations, goTo, updateAnnotation, deleteAnnotation } =
     useReader()
   // los comentarios no se abren solos: el margen arranca plegado
@@ -142,7 +145,9 @@ function MarginAside() {
       onToggle={() => setCollapsed((value) => !value)}
       onOpen={(annotation) => goTo(annotation.cfi)}
       onLike={(annotation) => updateAnnotation(annotation.id, { liked: !annotation.liked })}
-      onDelete={(id) => deleteAnnotation(id)}
+      onDelete={(id) => {
+        if (window.confirm(t('reader.confirm.delete'))) deleteAnnotation(id)
+      }}
     />
   )
 }

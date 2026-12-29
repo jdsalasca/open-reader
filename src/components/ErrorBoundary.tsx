@@ -40,6 +40,8 @@ export function ErrorBoundary({ children }: { children: ReactNode }) {
             <button
               className="btn btn--ghost"
               type="button"
+              aria-label={t('error.reload')}
+              title={t('error.reload')}
               onClick={() => window.location.reload()}
             >
               ↻

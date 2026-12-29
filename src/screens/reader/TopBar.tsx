@@ -18,6 +18,12 @@ export default function TopBar({ file, onExit, actions }: Props) {
   const toggleTheme = () =>
     patchSettings({ theme: settings.theme === 'industrial' ? 'paper' : 'industrial' })
 
+  // Fixed pages without a TOC have no chapter label: the page number is the
+  // useful thing to show.
+  const chapter =
+    location?.chapter ||
+    (book?.fixedLayout && location ? t('reader.page', { n: location.index + 1 }) : t('reader.cover'))
+
   return (
     <header className="topbar">
       <div className="topbar__left">
@@ -34,7 +40,7 @@ export default function TopBar({ file, onExit, actions }: Props) {
       </div>
 
       <div className="topbar__chapter">
-        <span className="topbar__chapter-label">{location?.chapter || t('reader.cover')}</span>
+        <span className="topbar__chapter-label">{chapter}</span>
       </div>
 
       <div className="topbar__actions">

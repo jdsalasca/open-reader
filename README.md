@@ -35,8 +35,8 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
 - **Tres idiomas.** Español, English y 简体中文, con detección automática del
   idioma del dispositivo. La tuerca de la portada cambia idioma y tema.
 - **Dos personalidades.** *Papel* (claro): textura de papel verjurado, cinta
-  washi, esquinas dobladas y sombra de lomo. *Grafito* (oscuro): metal cepillado,
-  remaches, testigos luminosos y franjas de advertencia.
+  washi, esquinas dobladas y sombra de lomo. *Grafito* (oscuro): mesa de
+  grafito, reglas mecánicas, acento cobre y también la página oscura.
 
 ## Empezar
 

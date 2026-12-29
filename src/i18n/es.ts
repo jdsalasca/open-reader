@@ -69,6 +69,7 @@ export const es = {
   'reader.toast.cleared': 'Notas borradas',
   'reader.toast.fullscreenFail': 'El navegador no permitió pantalla completa',
   'reader.confirm.clear': '¿Borrar todas las notas y marcadores de este libro?',
+  'reader.confirm.delete': '¿Eliminar esta marca?',
 
   'tab.toc': 'Índice',
   'tab.search': 'Buscar',

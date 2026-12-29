@@ -504,14 +504,6 @@ export function useFoliate(options: FoliateOptions) {
     void turnPage(-1)
   }, [turnPage])
 
-  const goLeft = useCallback(() => {
-    void viewRef.current?.goLeft().catch(() => undefined)
-  }, [])
-
-  const goRight = useCallback(() => {
-    void viewRef.current?.goRight().catch(() => undefined)
-  }, [])
-
   const deselect = useCallback(() => viewRef.current?.deselect(), [])
 
   const addAnnotation = useCallback((annotation: Annotation) => {
@@ -548,7 +540,11 @@ export function useFoliate(options: FoliateOptions) {
         for await (const chunk of view.search({
           query,
           draw: searchDraw,
-          drawOptions: searchDrawOptions,
+          drawOptions: {
+            ...searchDrawOptions,
+            // The rust box vanishes on the dark paper; use the copper accent.
+            color: settingsRef.current.theme === 'industrial' ? '#f0b27a' : searchDrawOptions.color,
+          },
         })) {
           if (searchToken.current !== token) return
           if (chunk === 'done') break
@@ -599,8 +595,6 @@ export function useFoliate(options: FoliateOptions) {
     goToFraction,
     next,
     prev,
-    goLeft,
-    goRight,
     deselect,
     addAnnotation,
     removeAnnotation,

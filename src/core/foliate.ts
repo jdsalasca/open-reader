@@ -39,8 +39,6 @@ export interface FoliateView extends HTMLElement {
   goToFraction: (fraction: number) => Promise<void>
   next: (distance?: number) => Promise<void>
   prev: (distance?: number) => Promise<void>
-  goLeft: () => Promise<void>
-  goRight: () => Promise<void>
   getCFI: (index: number, range: Range | null) => string
   resolveNavigation: (
     target: string | number,

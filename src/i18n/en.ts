@@ -71,6 +71,7 @@ export const en: Record<MessageKey, string> = {
   'reader.toast.cleared': 'Notes cleared',
   'reader.toast.fullscreenFail': 'The browser blocked full screen',
   'reader.confirm.clear': 'Delete every note and bookmark of this book?',
+  'reader.confirm.delete': 'Delete this mark?',
 
   'tab.toc': 'Contents',
   'tab.search': 'Search',

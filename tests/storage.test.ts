@@ -102,13 +102,13 @@ describe('books', () => {
     expect(listLibrary().map((entry) => entry.id)).toEqual(['b'])
   })
 
-  it('stores every book even after the shelf drops the oldest entries', async () => {
+  it('keeps every book in the shelf, past the old 24-slot cap', async () => {
     for (let i = 0; i < 26; i++) {
       const id = `book-${i}`
       await saveBook({ meta: { ...meta, id }, progress: EMPTY_PROGRESS, annotations: [] })
       touchLibrary({ id, title: 'T', author: '', format: 'EPUB', fraction: 0, lastOpenedAt: i })
     }
-    expect(listLibrary()).toHaveLength(24)
+    expect(listLibrary()).toHaveLength(26)
     expect((await idbKeys('books')).sort()).toHaveLength(26)
   })
 })

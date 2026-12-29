@@ -174,7 +174,8 @@ export function listLibrary(): LibraryEntry[] {
 
 export function touchLibrary(entry: LibraryEntry): void {
   const list = listLibrary().filter((item) => item.id !== entry.id)
-  write(LIBRARY_KEY, [entry, ...list].slice(0, 24))
+  // No cap: entries are tiny and dropping old ones hides books for good.
+  write(LIBRARY_KEY, [entry, ...list])
 }
 
 export function removeFromLibrary(id: string): void {

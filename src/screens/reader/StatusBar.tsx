@@ -6,7 +6,7 @@ import { useReader } from '../../viewer/ReaderContext'
 
 export default function StatusBar() {
   const { t } = useI18n()
-  const { location, prev, next, goToFraction } = useReader()
+  const { book, location, prev, next, goToFraction } = useReader()
   const [scrub, setScrub] = useState<number | null>(null)
 
   const commit = () => {
@@ -50,7 +50,10 @@ export default function StatusBar() {
         <span>
           {location?.page
             ? t('reader.page', { n: location.page })
-            : location?.chapter || t('reader.nowhere')}
+            : location?.chapter ||
+              (book?.fixedLayout && location
+                ? t('reader.page', { n: location.index + 1 })
+                : t('reader.nowhere'))}
         </span>
       </span>
     </footer>

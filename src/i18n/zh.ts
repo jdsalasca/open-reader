@@ -69,6 +69,7 @@ export const zh: Record<MessageKey, string> = {
   'reader.toast.cleared': '笔记已清除',
   'reader.toast.fullscreenFail': '浏览器不允许全屏',
   'reader.confirm.clear': '删除这本书的全部笔记和书签？',
+  'reader.confirm.delete': '删除这个标记吗？',
 
   'tab.toc': '目录',
   'tab.search': '搜索',

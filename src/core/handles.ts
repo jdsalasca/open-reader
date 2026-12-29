@@ -52,7 +52,7 @@ export async function fileFromHandle(
 
 /** Returns the book file saved for this id, asking for permission if needed. */
 export async function reopenBook(id: string): Promise<File | null> {
-  const handle = await idbGet<FileSystemFileHandle>('handles', id)
+  const handle = await idbGet<FileSystemFileHandle>('handles', id).catch(() => undefined)
   if (!handle) return null
   return fileFromHandle(handle, true)
 }

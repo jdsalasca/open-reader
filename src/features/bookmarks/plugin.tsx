@@ -53,7 +53,9 @@ function MarksPanel() {
                 className="icon-btn icon-btn--ghost"
                 type="button"
                 title={t('notes.delete')}
-                onClick={() => deleteAnnotation(item.id)}
+                onClick={() => {
+                  if (window.confirm(t('reader.confirm.delete'))) deleteAnnotation(item.id)
+                }}
               >
                 <Icon name="trash" size={15} />
               </button>
