@@ -117,6 +117,25 @@ function SettingsPanel() {
             onChange={(flow) => patchSettings({ flow })}
           />
         )}
+        {(fixed || settings.flow === 'paginated') && (
+          <>
+            <Segmented
+              label={t('settings.spread')}
+              value={settings.spread}
+              options={[
+                { value: 'single', label: t('settings.spreadSingle') },
+                { value: 'double', label: t('settings.spreadDouble') },
+              ]}
+              onChange={(spread) => patchSettings({ spread })}
+            />
+            <Toggle
+              label={t('settings.pageTurn')}
+              checked={settings.pageTurn}
+              onChange={(pageTurn) => patchSettings({ pageTurn })}
+              hint={t('settings.pageTurnHint')}
+            />
+          </>
+        )}
       </section>
 
       <section className="panel__group">

@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n'
 import { Icon } from '../../components/Icons'
 import { highlightFrom } from '../../core/annotation'
 import { formatOf } from '../../core/book'
+import { spreadSheetWidth } from '../../core/reading'
 import { EMPTY_PROGRESS, loadBook, saveBook, touchLibrary } from '../../core/storage'
 import { keepScreenAwake } from '../../core/wakeLock'
 import type {
@@ -207,6 +208,11 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
     foliate.deselect()
   }
 
+  const spreadActive =
+    settings.spread === 'double' &&
+    Boolean(info) &&
+    (Boolean(info?.fixedLayout) || settings.flow === 'paginated')
+
   const store: ReaderStore = {
     book: info,
     meta,
@@ -408,15 +414,20 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
 
           <main className="stage" onClick={turnFromStage}>
             <div
-              className="stage__sheet"
+              className={`stage__sheet${spreadActive ? ' stage__sheet--spread' : ''}`}
               ref={sheetRef}
               style={
                 info && !info.fixedLayout
-                  ? { maxWidth: Math.round(settings.columnWidth * 1.214) }
+                  ? {
+                      maxWidth: spreadActive
+                        ? spreadSheetWidth(settings.columnWidth)
+                        : Math.round(settings.columnWidth * 1.214),
+                    }
                   : undefined
               }
             >
               <div className="stage__view" ref={foliate.containerRef} />
+              {spreadActive && <span className="stage__spine" aria-hidden="true" />}
               {registry.pages.map((Page, index) => (
                 <Page key={index} />
               ))}

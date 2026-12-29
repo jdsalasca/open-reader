@@ -107,6 +107,12 @@ export const es = {
   'settings.scroll': 'Scroll',
   'settings.fitPage': 'Página',
   'settings.fitWidth': 'Ancho',
+  'settings.spread': 'Páginas a la vista',
+  'settings.spreadSingle': 'Una',
+  'settings.spreadDouble': 'Dos',
+  'settings.pageTurn': 'Pasar página como libro',
+  'settings.pageTurnHint':
+    'Gira la hoja con una animación de libro. Se salta si el sistema pide menos movimiento.',
   'settings.reading': 'Lectura',
   'settings.type': 'Tipografía',
   'settings.typeBook': 'Del libro',

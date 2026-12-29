@@ -1,5 +1,6 @@
 export type ThemeMode = 'paper' | 'industrial'
 export type Flow = 'paginated' | 'scrolled'
+export type SpreadMode = 'single' | 'double'
 export type ReadingFont = 'descanso' | 'editorial' | 'legible' | 'book'
 export type Zoom = 'fit-page' | 'fit-width'
 export type Locale = 'es' | 'en' | 'zh'
@@ -92,6 +93,10 @@ export interface Settings {
   railOpen: boolean
   /** Keeps the screen awake while reading (Screen Wake Lock). */
   keepAwake: boolean
+  /** One page at a time or a two-page spread. */
+  spread: SpreadMode
+  /** Book-style flip animation when turning pages. */
+  pageTurn: boolean
 }
 
 export interface LocationInfo {

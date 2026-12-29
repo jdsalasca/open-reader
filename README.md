@@ -14,6 +14,10 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
 - **Un motor para todos los formatos.** [foliate-js](https://github.com/johnfactotum/foliate-js)
   renderiza texto reflowable y páginas fijas, con capa de texto real en los PDF
   (por eso se puede seleccionar y resaltar).
+- **Como un libro de papel.** Pasa la página con animación de hoja girada y
+  elige entre una página o dos a la vista, en EPUB/MOBI/AZW3/FB2 y también en
+  PDF, CBZ y EPUB de diseño fijo. El tamaño de letra, interlineado, tipografía,
+  ancho de columna y márgenes se ajustan en Ajustes (y el zoom en los fijos).
 - **Notas y marcadores.** Resaltado, subrayado, ondulado y tachado, en ámbar,
   óxido, salvia, cielo e iris. Cada marca admite una nota escrita.
 - **Notas al margen.** Las notas del capítulo aparecen como tarjetas al lado de

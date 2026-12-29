@@ -103,8 +103,17 @@ Decisiones conscientes:
 
 ## 3. Trampas ya resueltas (no volver a pisarlas)
 
-- **Motor**: `src/vendor/foliate/` con 3 parches marcados `patch (open-reader)`
-  (overlayer en fixed-layout, escala CSS del PDF, assets en `/pdfjs/`).
+- **Motor**: `src/vendor/foliate/` con parches marcados `patch (open-reader)`
+  (overlayer en fixed-layout, escala CSS del PDF, assets en `/pdfjs/`, `spread`
+  de una/dos páginas al abrir y la marca `orReady` que espera la animación).
+- **Doble página**: en reflowable es el paginador en dos columnas
+  (`max-inline-size` nominal y `gap` 6 %, ver `spreadNominalWidth`); en
+  fixed-layout se cambia `rendition.spread` a `both`/`none` y se reabre el libro.
+- **Animación de página**: View Transitions sobre `.stage__sheet` en reflowable
+  (el snapshot sí incluye el iframe). En fixed-layout los canvas de pdf.js se
+  pintan con `requestAnimationFrame`, que se pausa dentro del callback de la
+  transición: por eso `swingTurn` inclina la hoja viva con Web Animations.
+  `prefers-reduced-motion` o el ajuste apagado saltan la animación.
 - **CFI en PDF**: el texto vive en la capa `.textLayer`; seleccionar un nodo
   entero da CFIs vacíos. `readSelection` baja hasta el nodo de texto.
 - **Tres clics**: `range.selectNodeContents` no produce CFI útil; se normaliza

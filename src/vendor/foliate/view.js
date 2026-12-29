@@ -230,7 +230,7 @@ export class View extends HTMLElement {
             this.renderer.goTo(resolved)
         })
     }
-    async open(book) {
+    async open(book, options = {}) {
         if (typeof book === 'string'
         || typeof book.arrayBuffer === 'function'
         || book.isDirectory) book = await makeBook(book)
@@ -251,6 +251,11 @@ export class View extends HTMLElement {
         }
 
         this.isFixedLayout = this.book.rendition?.layout === 'pre-paginated'
+        // patch (open-reader): the reader picks one page or a two-page spread
+        if (this.isFixedLayout && options.spread) {
+            this.book.rendition = { ...this.book.rendition,
+                spread: options.spread === 'double' ? 'both' : 'none' }
+        }
         if (this.isFixedLayout) {
             await import('./fixed-layout.js')
             this.renderer = document.createElement('foliate-fxl')

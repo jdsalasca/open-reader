@@ -32,7 +32,7 @@ export interface FoliateBook {
 }
 
 export interface FoliateView extends HTMLElement {
-  open: (file: File | string) => Promise<void>
+  open: (file: File | string, options?: { spread?: 'single' | 'double' }) => Promise<void>
   init: (options: { lastLocation?: string; showTextStart?: boolean }) => Promise<void>
   close: () => void
   goTo: (target: string | number) => Promise<unknown>

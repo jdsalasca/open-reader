@@ -7,7 +7,7 @@ import type {
   ThemeMode,
   TocItem,
 } from '../core/types'
-import { bookStyles } from '../core/reading'
+import { bookStyles, SPREAD_GAP, spreadNominalWidth } from '../core/reading'
 import { drawAnnotation, searchDraw, searchDrawOptions } from '../core/mark'
 import {
   bookAuthor,
@@ -71,9 +71,80 @@ function applyLayout(view: FoliateView, settings: Settings): void {
   if (settings.flow === 'scrolled') {
     view.renderer.setAttribute('max-inline-size', `${settings.columnWidth}px`)
     view.renderer.removeAttribute('gap')
+  } else if (settings.spread === 'double') {
+    // Two columns per sheet: the paginator splits the width in two.
+    view.renderer.setAttribute('max-inline-size', `${spreadNominalWidth(settings.columnWidth)}px`)
+    view.renderer.setAttribute('gap', `${SPREAD_GAP}%`)
   } else {
     view.renderer.setAttribute('max-inline-size', '4000px')
     view.renderer.setAttribute('gap', '15%')
+  }
+}
+
+/**
+ * Waits for the next page to be painted before the "after" snapshot is taken.
+ * Timers instead of requestAnimationFrame: rAF is delayed inside a view
+ * transition callback. PDF canvases and fixed-layout images load async.
+ */
+async function settle(view: FoliateView): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 30))
+  if (!view.isFixedLayout) return
+  const deadline = performance.now() + 1200
+  const ready = () =>
+    (view.renderer.getContents?.() ?? []).every(({ doc }) => {
+      if (!doc) return true
+      const pdf = doc.querySelector('#canvas')
+      if (pdf && doc.documentElement.dataset.orReady !== '1') return false
+      return Array.from(doc.images ?? []).every((image) => image.complete)
+    })
+  while (!ready() && performance.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 40))
+  }
+}
+
+/**
+ * Fixed-layout pages are canvases/images inside iframes: there is no DOM
+ * snapshot to flip, and pdf.js paints on rAF (paused during a view
+ * transition). The live sheet tilts away, swaps while tilted, and settles
+ * back down like a leaf.
+ */
+async function swingTurn(
+  sheet: HTMLElement | null,
+  forward: boolean,
+  step: () => Promise<void>,
+  view: FoliateView,
+): Promise<void> {
+  if (!sheet || typeof sheet.animate !== 'function') {
+    await step().catch(() => undefined)
+    return
+  }
+  const angle = forward ? -34 : 34
+  const shift = forward ? -1.5 : 1.5
+  const flat: Keyframe = { transform: 'perspective(1800px) rotateY(0deg)', filter: 'brightness(1)' }
+  const tilted: Keyframe = {
+    transform: `perspective(1800px) rotateY(${angle}deg) translateX(${shift}%)`,
+    filter: 'brightness(0.8)',
+  }
+  const timing = (duration: number): KeyframeAnimationOptions => ({
+    duration,
+    easing: 'cubic-bezier(0.3, 0.05, 0.25, 1)',
+    fill: 'forwards',
+  })
+  sheet.style.transformOrigin = forward ? 'left center' : 'right center'
+  const stage = sheet.closest('.stage')
+  stage?.classList.add('is-turning')
+  try {
+    const out = sheet.animate([flat, tilted], timing(160))
+    await out.finished.catch(() => undefined)
+    await step().catch(() => undefined)
+    await settle(view)
+    out.cancel()
+    const back = sheet.animate([tilted, flat], timing(240))
+    await back.finished.catch(() => undefined)
+    back.cancel()
+  } finally {
+    sheet.style.transformOrigin = ''
+    stage?.classList.remove('is-turning')
   }
 }
 
@@ -97,6 +168,13 @@ export function useFoliate(options: FoliateOptions) {
   const retryTimer = useRef<number | undefined>(undefined)
   const retries = useRef(0)
   const searchToken = useRef(0)
+  /** Last CFI the engine reported, to reopen a fixed-layout book where it was. */
+  const resumeCfi = useRef('')
+  const openedFile = useRef<File | null>(null)
+  const spreadRef = useRef(options.settings.spread)
+  const turning = useRef(false)
+  /** Forces a reopen of fixed-layout books, whose spreads are baked at open. */
+  const [reopenTick, setReopenTick] = useState(0)
 
   handlers.current = options
   annotationsRef.current = options.annotations
@@ -158,6 +236,10 @@ export function useFoliate(options: FoliateOptions) {
     const file = options.file
     if (!container || !file) return
 
+    if (openedFile.current !== file) {
+      openedFile.current = file
+      resumeCfi.current = ''
+    }
     let disposed = false
     const view = createView()
     view.style.display = 'block'
@@ -166,6 +248,7 @@ export function useFoliate(options: FoliateOptions) {
     container.replaceChildren(view)
     viewRef.current = view
     painted.current.clear()
+    drawn.current.clear()
 
     const emitSelection = (doc: Document, index: number, range: Range | null) => {
       const text = range ? range.toString().replace(/\s+/g, ' ').trim() : ''
@@ -248,7 +331,9 @@ export function useFoliate(options: FoliateOptions) {
     }
 
     const onRelocate = (event: Event) => {
-      handlers.current.onLocation(toLocation((event as CustomEvent).detail as FoliateLocation))
+      const location = toLocation((event as CustomEvent).detail as FoliateLocation)
+      if (location.cfi) resumeCfi.current = location.cfi
+      handlers.current.onLocation(location)
       // al cambiar de sección las alturas cambian aunque no se pinte ninguna
       // marca nueva: hay que volver a medirlas
       setMarksVersion((value) => value + 1)
@@ -301,7 +386,7 @@ export function useFoliate(options: FoliateOptions) {
 
     void (async () => {
       try {
-        await view.open(file)
+        await view.open(file, { spread: settingsRef.current.spread })
         if (disposed) return
 
         const fixedLayout = Boolean(view.isFixedLayout)
@@ -321,7 +406,7 @@ export function useFoliate(options: FoliateOptions) {
 
         try {
           await view.init({
-            lastLocation: options.initialCfi || undefined,
+            lastLocation: (resumeCfi.current || options.initialCfi) || undefined,
             showTextStart: true,
           })
         } catch {
@@ -351,10 +436,18 @@ export function useFoliate(options: FoliateOptions) {
       view.remove()
       if (viewRef.current === view) viewRef.current = null
     }
-    // Re-opens only when the file changes; settings and marks are pushed into
-    // the live view by the effects below.
+    // Re-opens only when the file changes (or a fixed-layout spread is
+    // switched); settings and marks are pushed into the live view below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [options.file])
+  }, [options.file, reopenTick])
+
+  // --- spread ---------------------------------------------------------------
+  useEffect(() => {
+    if (spreadRef.current === options.settings.spread) return
+    spreadRef.current = options.settings.spread
+    // Reflowable books relayout in place; fixed-layout spreads are set at open.
+    if (viewRef.current?.isFixedLayout) setReopenTick((tick) => tick + 1)
+  }, [options.settings.spread])
 
   // --- settings --------------------------------------------------------------
   useEffect(() => {
@@ -377,13 +470,65 @@ export function useFoliate(options: FoliateOptions) {
     await viewRef.current?.goToFraction(fraction).catch(() => undefined)
   }, [])
 
-  const next = useCallback(() => {
-    void viewRef.current?.next().catch(() => undefined)
+  const turnPage = useCallback(async (direction: 1 | -1) => {
+    const view = viewRef.current
+    if (!view) return
+    const step = () => (direction > 0 ? view.next() : view.prev())
+    const settings = settingsRef.current
+    const paginated = view.isFixedLayout || settings.flow === 'paginated'
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
+    const canTurn = settings.pageTurn && paginated && !reduced
+    if (!canTurn) {
+      await step().catch(() => undefined)
+      return
+    }
+    if (turning.current) return
+    turning.current = true
+
+    const root = document.documentElement
+    const sheet = containerRef.current?.closest('.stage__sheet') as HTMLElement | null
+    const rtl = view.book?.dir === 'rtl'
+    const forward = (direction > 0) !== rtl
+    root.dataset.turn = forward ? 'next' : 'prev'
+    root.dataset.spread = sheet?.classList.contains('stage__sheet--spread') ? 'double' : 'single'
+
+    try {
+      if (view.isFixedLayout) {
+        await swingTurn(sheet, forward, step, view)
+        return
+      }
+      if (typeof document.startViewTransition !== 'function') {
+        await step().catch(() => undefined)
+        return
+      }
+      const animated = view.renderer.hasAttribute('animated')
+      // The paginator's own slide would play under the frozen snapshot.
+      if (animated) view.renderer.removeAttribute('animated')
+      let started = false
+      try {
+        const transition = document.startViewTransition(async () => {
+          await step().catch(() => undefined)
+          await settle(view)
+        })
+        started = true
+        await transition.finished.catch(() => undefined)
+      } catch {
+        if (!started) await step().catch(() => undefined)
+      } finally {
+        if (animated) view.renderer.setAttribute('animated', '')
+      }
+    } finally {
+      turning.current = false
+    }
   }, [])
 
+  const next = useCallback(() => {
+    void turnPage(1)
+  }, [turnPage])
+
   const prev = useCallback(() => {
-    void viewRef.current?.prev().catch(() => undefined)
-  }, [])
+    void turnPage(-1)
+  }, [turnPage])
 
   const goLeft = useCallback(() => {
     void viewRef.current?.goLeft().catch(() => undefined)

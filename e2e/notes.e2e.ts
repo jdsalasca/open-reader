@@ -204,3 +204,124 @@ test.describe('teclado y estantería', () => {
     await expect(input).toHaveValue('')
   })
 })
+
+/** Fija el idioma para que los botones de Ajustes se puedan buscar por texto. */
+async function useSpanish(page: Page) {
+  await page.addInitScript(() =>
+    localStorage.setItem('openreader.v1.settings', JSON.stringify({ language: 'es', version: 2 })),
+  )
+}
+
+test.describe('dos páginas y animación', () => {
+  test('el EPUB pasa a dos páginas y vuelve a una', async ({ page }) => {
+    await useSpanish(page)
+    await openBook(page)
+    const gap = () =>
+      page.evaluate(() => {
+        const view = document.querySelector('foliate-view') as unknown as {
+          renderer?: HTMLElement
+        }
+        return view?.renderer?.getAttribute('gap') ?? null
+      })
+    expect(await gap()).toBe('15%')
+
+    await page.getByRole('tab', { name: 'Ajustes' }).click()
+    await page.getByRole('button', { name: 'Dos', exact: true }).click()
+    await expect(page.locator('.stage__sheet')).toHaveClass(/stage__sheet--spread/)
+    await expect.poll(gap).toBe('6%')
+
+    await page.getByRole('button', { name: 'Una', exact: true }).click()
+    await expect(page.locator('.stage__sheet')).not.toHaveClass(/stage__sheet--spread/)
+    await expect.poll(gap).toBe('15%')
+  })
+
+  test('pasar página usa la transición de libro', async ({ page }) => {
+    await page.addInitScript(() => {
+      const original = document.startViewTransition?.bind(document)
+      const state = { count: 0 }
+      ;(window as unknown as { __turns?: { count: number } }).__turns = state
+      if (!original) return
+      document.startViewTransition = ((callback?: () => void | Promise<void>) => {
+        state.count += 1
+        return original(callback)
+      }) as typeof document.startViewTransition
+    })
+    await openBook(page)
+    const turns = () =>
+      page.evaluate(() => (window as unknown as { __turns: { count: number } }).__turns.count)
+    await page.keyboard.press('ArrowRight')
+    await expect.poll(turns, { timeout: 5000 }).toBe(1)
+    await expect(page.locator('html')).toHaveAttribute('data-turn', 'next')
+    await expect(page.locator('html')).toHaveAttribute('data-spread', 'single')
+
+    // La siguiente pulsación entra en cuanto la anterior termina.
+    await expect
+      .poll(
+        async () => {
+          await page.keyboard.press('ArrowRight')
+          return turns()
+        },
+        { intervals: [350], timeout: 6000 },
+      )
+      .toBe(2)
+  })
+
+  test('el PDF pasa a dos páginas y vuelve a una', async ({ page }) => {
+    await useSpanish(page)
+    await page.goto('/')
+    await page.setInputFiles('input[type=file]', PDF)
+    await page.waitForSelector('foliate-view', { timeout: 30_000 })
+    await page.waitForTimeout(1500)
+    const spread = () =>
+      page.evaluate(() => {
+        const view = document.querySelector('foliate-view') as unknown as {
+          renderer?: { spread?: string }
+        }
+        return view?.renderer?.spread ?? null
+      })
+    expect(await spread()).toBe('none')
+
+    await page.getByRole('tab', { name: 'Ajustes' }).click()
+    await page.getByRole('button', { name: 'Dos', exact: true }).click()
+    await expect.poll(spread, { timeout: 10_000 }).toBe('both')
+
+    // Tras la portada, la siguiente vista trae dos páginas.
+    await page.waitForTimeout(600)
+    await page.keyboard.press('ArrowRight')
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const view = document.querySelector('foliate-view') as unknown as {
+              renderer: { getContents: () => unknown[] }
+            }
+            return view.renderer.getContents().length
+          }),
+        { timeout: 10_000 },
+      )
+      .toBe(2)
+
+    await page.getByRole('button', { name: 'Una', exact: true }).click()
+    await expect.poll(spread, { timeout: 10_000 }).toBe('none')
+  })
+
+  test('el tamaño de letra cambia en el EPUB', async ({ page }) => {
+    await useSpanish(page)
+    await openBook(page)
+    await page.getByRole('tab', { name: 'Ajustes' }).click()
+    const fontPx = () =>
+      page.evaluate(() => {
+        const view = document.querySelector('foliate-view') as unknown as {
+          renderer: { getContents: () => { doc: Document }[] }
+        }
+        const doc = view.renderer.getContents()[0]?.doc
+        return doc ? parseFloat(getComputedStyle(doc.documentElement).fontSize) : 0
+      })
+    const before = await fontPx()
+    expect(before).toBeGreaterThan(0)
+    const slider = page.locator('.rail__panel input[type=range]').first()
+    await slider.focus()
+    await page.keyboard.press('End')
+    await expect.poll(fontPx, { timeout: 5000 }).toBeGreaterThan(before)
+  })
+})

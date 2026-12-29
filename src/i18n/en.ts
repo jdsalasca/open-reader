@@ -107,6 +107,12 @@ export const en: Record<MessageKey, string> = {
   'settings.scroll': 'Scroll',
   'settings.fitPage': 'Fit page',
   'settings.fitWidth': 'Fit width',
+  'settings.spread': 'Pages in view',
+  'settings.spreadSingle': 'One',
+  'settings.spreadDouble': 'Two',
+  'settings.pageTurn': 'Turn pages like a book',
+  'settings.pageTurnHint':
+    'Flips the leaf with a book-style animation. Skipped when the system asks for reduced motion.',
   'settings.reading': 'Reading',
   'settings.type': 'Typeface',
   'settings.typeBook': "Book's own",

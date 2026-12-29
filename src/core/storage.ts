@@ -33,6 +33,8 @@ export const DEFAULT_SETTINGS: Settings = {
   language: 'auto',
   railOpen: true,
   keepAwake: false,
+  spread: 'single',
+  pageTurn: true,
   version: 2,
 }
 

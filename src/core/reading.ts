@@ -18,6 +18,20 @@ export const STICKY_COLORS: Record<'yellow' | 'purple', string> = {
 
 export const STYLE_KEYS: HighlightStyle[] = ['highlight', 'underline', 'squiggly', 'strike']
 
+/** Two-page spread: column gap as a percentage of the spread width. */
+export const SPREAD_GAP = 6
+const SPREAD_K = SPREAD_GAP / (100 - SPREAD_GAP)
+
+/**
+ * Inverse of the paginator's column math: with two columns and this gap, a
+ * container of `2 * nominal` shows columns exactly `columnWidth` wide.
+ */
+export const spreadNominalWidth = (columnWidth: number) =>
+  Math.round(columnWidth / (1 - 2 * SPREAD_K))
+
+/** Max width of the sheet in two-page mode. */
+export const spreadSheetWidth = (columnWidth: number) => spreadNominalWidth(columnWidth) * 2
+
 const READING_THEME: Record<
   ThemeMode,
   { paper: string; ink: string; accent: string; blend: string; opacity: string }

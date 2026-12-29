@@ -21,6 +21,8 @@ const render = async (page, doc, zoom) => {
     // Only the canvas is rasterised at device resolution.
     const ratio = devicePixelRatio || 1
     const scale = zoom * ratio
+    // patch (open-reader): the page-turn transition waits for the paint
+    delete doc.documentElement.dataset.orReady
     doc.documentElement.style.removeProperty('transform')
     doc.documentElement.style.setProperty('--scale-factor', zoom)
     const viewport = page.getViewport({ scale })
@@ -72,6 +74,8 @@ const render = async (page, doc, zoom) => {
     }
     await new pdfjsLib.AnnotationLayer({ page, viewport, div, linkService })
         .render({ annotations: await page.getAnnotations() })
+    // patch (open-reader): page-turn transitions wait on this flag
+    doc.documentElement.dataset.orReady = '1'
 }
 
 const renderPage = async (page, getImageBlob) => {
@@ -134,7 +138,7 @@ export const makePDF = async file => {
         isEvalSupported: false,
     }).promise
 
-    // patch (open-reader): one page at a time; a PDF is not a two-page spread
+    // patch (open-reader): single page by default; view.open() can ask for a spread
     const book = { rendition: { layout: 'pre-paginated', spread: 'none' } }
 
     const { metadata, info } = await pdf.getMetadata() ?? {}

@@ -1,0 +1,117 @@
+// Page turn: the outgoing sheet (or the half that turns in a spread) flips
+// like a paper leaf over the new page. View Transitions API; useFoliate only
+// starts a transition when the browser supports it and motion is allowed.
+
+.stage__sheet {
+  view-transition-name: sheet;
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(root),
+::view-transition-group(sheet) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(sheet) {
+  animation: none;
+  backface-visibility: hidden;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(sheet) {
+  mix-blend-mode: normal;
+  animation: or-page-shade 520ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
+}
+
+// One page: the whole sheet turns around its binding edge.
+:root[data-turn='next'][data-spread='single']::view-transition-old(sheet) {
+  transform-origin: left center;
+  animation: or-page-next 520ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
+}
+
+:root[data-turn='prev'][data-spread='single']::view-transition-old(sheet) {
+  transform-origin: right center;
+  animation: or-page-prev 520ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
+}
+
+// Two pages: only the right (next) or left (prev) half turns, around the spine.
+:root[data-turn='next'][data-spread='double']::view-transition-old(sheet) {
+  clip-path: inset(0 0 0 50%);
+  transform-origin: 50% 50%;
+  animation: or-page-next 520ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
+}
+
+:root[data-turn='prev'][data-spread='double']::view-transition-old(sheet) {
+  clip-path: inset(0 50% 0 0);
+  transform-origin: 50% 50%;
+  animation: or-page-prev 520ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
+}
+
+@keyframes or-page-next {
+  from {
+    transform: perspective(1800px) rotateY(0deg);
+  }
+  to {
+    transform: perspective(1800px) rotateY(-105deg);
+  }
+}
+
+@keyframes or-page-prev {
+  from {
+    transform: perspective(1800px) rotateY(0deg);
+  }
+  to {
+    transform: perspective(1800px) rotateY(105deg);
+  }
+}
+
+@keyframes or-page-shade {
+  from {
+    filter: brightness(0.82);
+  }
+  to {
+    filter: brightness(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(sheet),
+  ::view-transition-new(sheet) {
+    animation: none;
+  }
+}
+
+// A tilted fixed-layout sheet would swing over the rail and the bars.
+.stage.is-turning {
+  overflow: hidden;
+}
+
+// Two-page paper spread: the gutter down the middle reads as the spine.
+.stage__spine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 1px),
+      color-mix(in srgb, var(--ink) 16%, transparent) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 30px),
+      color-mix(in srgb, var(--ink) 9%, transparent) 50%,
+      transparent calc(50% + 30px)
+    );
+}
+
+@media (min-width: 1180px) {
+  .stage__spine {
+    display: block;
+  }
+}
