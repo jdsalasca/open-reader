@@ -211,7 +211,7 @@ export function useFoliate(options: FoliateOptions) {
       handlers.current.onSelection({
         cfi,
         index,
-        text: text.slice(0, 500),
+        text,
         rect: {
           left: (frame?.left ?? 0) + (first?.left ?? 0),
           top: (frame?.top ?? 0) + (first?.top ?? 0),

@@ -198,19 +198,7 @@ export default function ShelfScreen({
           <p className="hero__lead">{t('shelf.lead')}</p>
         </section>
 
-        <section
-          className="drop"
-          onDragOver={(event) => {
-            event.preventDefault()
-            setDragging(true)
-          }}
-          onDrop={(event) => {
-            event.preventDefault()
-            setDragging(false)
-            const file = event.dataTransfer?.files?.[0]
-            if (file) onOpen(file)
-          }}
-        >
+        <section className="drop">
           <div className="drop__inner">
             <Icon name="upload" size={26} />
             <p className="drop__title">{t('shelf.drop.title')}</p>

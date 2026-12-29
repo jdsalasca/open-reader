@@ -84,7 +84,7 @@ export default function MarginNotes({
             >
               <span
                 className="note-card__bar"
-                style={{ background: HIGHLIGHT_COLORS[item.color].hex }}
+                style={{ background: HIGHLIGHT_COLORS[item.color]?.hex ?? HIGHLIGHT_COLORS.amber.hex }}
               />
               <button
                 type="button"

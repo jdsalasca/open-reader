@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { drawQuoteCard, downloadCanvas } from '../../core/quoteCard'
+import { slug } from '../../core/format'
 import { useI18n } from '../../i18n'
 import { Icon } from '../../components/Icons'
 import Dialog from '../../ui/Dialog'
@@ -17,13 +18,7 @@ interface Props {
 }
 
 const fileNameOf = (author: string) =>
-  `cita-${(author || 'open-reader')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 32)}.png`
+  `cita-${slug(author, 'open-reader').slice(0, 32)}.png`
 
 export default function QuoteDialog({
   open,

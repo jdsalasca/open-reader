@@ -3,7 +3,7 @@ import { useI18n } from '../../i18n'
 import { Icon } from '../../components/Icons'
 import { highlightFrom } from '../../core/annotation'
 import { formatOf } from '../../core/book'
-import { loadBook, saveBook, touchLibrary } from '../../core/storage'
+import { EMPTY_PROGRESS, loadBook, saveBook, touchLibrary } from '../../core/storage'
 import { keepScreenAwake } from '../../core/wakeLock'
 import type {
   Annotation,
@@ -23,7 +23,6 @@ import BookPanel from './BookPanel'
 import StatusBar from './StatusBar'
 import TopBar from './TopBar'
 
-const EMPTY_PROGRESS: BookProgress = { cfi: '', fraction: 0, chapter: '' }
 const EMPTY_SEARCH: SearchState = { query: '', progress: 0, running: false, results: [] }
 
 /** Static list, so the registry is built once per module load. */
@@ -134,6 +133,14 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
     const timer = setTimeout(persist, 600)
     return () => clearTimeout(timer)
   }, [progress, persist])
+
+  // Leaving the reader must not drop a page turn still waiting for the debounce.
+  useEffect(
+    () => () => {
+      persist()
+    },
+    [persist],
+  )
 
   const flash = useCallback((message: string) => {
     setToast(message)
@@ -327,7 +334,11 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
   const handleKey = (event: KeyboardEvent) => {
     const target = event.target as HTMLElement | null
     if (target?.closest?.('input, textarea, select, [contenteditable="true"]')) return
+    // A modal editor owns the keyboard; the reader underneath stays still.
+    if (document.querySelector('dialog[open]')) return
     const key = event.key
+    // Space is how keyboard users press a focused control.
+    if (key === ' ' && target?.closest?.('button, a, summary, [role="button"], [role="tab"]')) return
 
     if ((event.ctrlKey || event.metaKey) && (key === 'f' || key === 'F')) {
       event.preventDefault()

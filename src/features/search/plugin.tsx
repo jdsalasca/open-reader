@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useState } from 'react'
 import { useI18n } from '../../i18n'
 import { useReader } from '../../viewer/ReaderContext'
 import type { ViewerPlugin } from '../../viewer/plugins/types'
@@ -8,7 +8,7 @@ export const SEARCH_TAB = 'search'
 function SearchPanel() {
   const { t } = useI18n()
   const { book, search, runSearch, clearSearch, goTo } = useReader()
-  const input = useRef<HTMLInputElement | null>(null)
+  const [text, setText] = useState(search.query)
   const fixed = Boolean(book?.fixedLayout)
   const matches = search.results.reduce((total, group) => total + group.items.length, 0)
 
@@ -18,14 +18,14 @@ function SearchPanel() {
         className="search"
         onSubmit={(event) => {
           event.preventDefault()
-          runSearch(input.current?.value ?? '')
+          runSearch(text)
         }}
       >
         <input
-          ref={input}
           type="search"
           placeholder={t('search.placeholder')}
-          defaultValue={search.query}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
           autoFocus
           aria-label={t('search.placeholder')}
         />
@@ -49,7 +49,14 @@ function SearchPanel() {
       {matches > 0 && (
         <div className="search__meta">
           <span>{t('search.matches', { n: matches })}</span>
-          <button type="button" className="search__clear" onClick={clearSearch}>
+          <button
+            type="button"
+            className="search__clear"
+            onClick={() => {
+              setText('')
+              clearSearch()
+            }}
+          >
             {t('search.clear')}
           </button>
         </div>

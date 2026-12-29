@@ -37,6 +37,16 @@ const wrap = (
   return lines
 }
 
+/** Keeps the card inside its frame: extra lines never reach the footer. */
+export function clampLines(lines: string[], maxLines: number): string[] {
+  if (lines.length <= maxLines) return lines
+  const kept = lines.slice(0, maxLines)
+  const last = kept[kept.length - 1]
+  const trimmed = last.replace(/\s+\S*$/, '')
+  kept[kept.length - 1] = `${trimmed || last}…`
+  return kept
+}
+
 /**
  * The shareable card: paper, one accent rule, the quote in the reading serif
  * and the book under it. Drawn on canvas so it can be downloaded as a PNG
@@ -87,12 +97,13 @@ export async function drawQuoteCard(
   let lines: string[] = []
   const maxWidth = 900
   const maxLines = 8
-  while (size >= 26) {
+  for (;;) {
     ctx.font = `italic ${size}px Literata, Georgia, serif`
     lines = wrap(ctx, text, maxWidth)
-    if (lines.length <= maxLines) break
+    if (lines.length <= maxLines || size <= 26) break
     size -= 4
   }
+  lines = clampLines(lines, maxLines)
 
   const lineHeight = size * 1.42
   const block = lines.length * lineHeight

@@ -9,6 +9,7 @@ import type { ViewerPlugin } from '../../viewer/plugins/types'
 import MarginNotes from './MarginNotes'
 import NoteDialog from './NoteDialog'
 import CommentBubbles from './CommentBubbles'
+import { useMarkAnchors } from './useMarkAnchors'
 
 export const NOTES_TAB = 'notes'
 
@@ -46,8 +47,8 @@ function NotesPanel() {
                 className={`mark__swatch${item.sticky ? ' mark__swatch--sticky' : ''}`}
                 style={{
                   background: item.sticky
-                    ? STICKY_COLORS[item.sticky]
-                    : HIGHLIGHT_COLORS[item.color].hex,
+                    ? (STICKY_COLORS[item.sticky] ?? HIGHLIGHT_COLORS.amber.hex)
+                    : (HIGHLIGHT_COLORS[item.color]?.hex ?? HIGHLIGHT_COLORS.amber.hex),
                 }}
               />
               <span className="mark__text">
@@ -122,18 +123,20 @@ function NotesAction() {
   )
 }
 
-/** The margin column: only for the section on screen, only if enabled. */
+/** The margin column: only for the marks painted on screen, only if enabled. */
 function MarginAside() {
   const { settings, location, annotations, goTo, updateAnnotation, deleteAnnotation } =
     useReader()
   // los comentarios no se abren solos: el margen arranca plegado
   const [collapsed, setCollapsed] = useState(true)
+  // Una página puede traer dos secciones: manda lo que el motor pintó, no location.index.
+  const anchors = useMarkAnchors()
 
   if (!settings.marginNotes) return null
 
   return (
     <MarginNotes
-      annotations={annotations.filter((item) => item.index === location?.index)}
+      annotations={annotations.filter((item) => item.id in anchors)}
       collapsed={collapsed}
       chapter={location?.chapter ?? ''}
       onToggle={() => setCollapsed((value) => !value)}

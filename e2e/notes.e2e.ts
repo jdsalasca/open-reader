@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import fs from 'node:fs'
 import path from 'node:path'
 
 const BOOK = path.resolve('tests/fixtures/lector.epub')
@@ -124,3 +125,82 @@ for (const size of SIZES) {
     })
   })
 }
+
+test.describe('teclado y estantería', () => {
+  test('Space activa el botón enfocado en vez de pasar de página', async ({ page }) => {
+    await openBook(page)
+    const panelButton = page.locator('.topbar__actions button').last()
+    const before = await page.locator('.rail').count()
+    await panelButton.focus()
+    await page.keyboard.press('Space')
+    await expect.poll(() => page.locator('.rail').count()).not.toBe(before)
+  })
+
+  test('soltar un libro sobre la zona de carga lo abre una sola vez', async ({ page }) => {
+    const bytes = fs.readFileSync(BOOK).toString('base64')
+    await page.addInitScript(() => {
+      const original = crypto.subtle.digest.bind(crypto.subtle)
+      const counter = { value: 0 }
+      ;(window as unknown as { __digests?: { value: number } }).__digests = counter
+      crypto.subtle.digest = (...args) => {
+        counter.value += 1
+        return original(...args)
+      }
+    })
+    await page.goto('/')
+    await page.evaluate((b64) => {
+      const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+      const file = new File([bin], 'lector.epub', { type: 'application/epub+zip' })
+      const data = new DataTransfer()
+      data.items.add(file)
+      const zone = document.querySelector('section.drop')!
+      zone.dispatchEvent(
+        new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data }),
+      )
+    }, bytes)
+    await page.waitForSelector('foliate-view', { timeout: 30_000 })
+    const digests = await page.evaluate(
+      () => (window as unknown as { __digests: { value: number } }).__digests.value,
+    )
+    expect(digests).toBe(1)
+  })
+
+  test('conserva la última página al salir enseguida', async ({ page }) => {
+    await openBook(page, LONG_BOOK)
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press('ArrowRight')
+      await page.waitForTimeout(120)
+    }
+    await page.waitForTimeout(250)
+    await page.locator('.topbar .topbar__left button').first().click()
+
+    const storedFraction = () =>
+      page.evaluate(async () => {
+        const db = await new Promise<IDBDatabase>((resolve, reject) => {
+          const request = indexedDB.open('open-reader')
+          request.onsuccess = () => resolve(request.result)
+          request.onerror = () => reject(request.error)
+        })
+        const books = await new Promise<Array<{ progress: { fraction: number } }>>(
+          (resolve, reject) => {
+            const request = db.transaction('books', 'readonly').objectStore('books').getAll()
+            request.onsuccess = () => resolve(request.result)
+            request.onerror = () => reject(request.error)
+          },
+        )
+        db.close()
+        return books[0]?.progress.fraction ?? -1
+      })
+    await expect.poll(storedFraction).toBeGreaterThan(0)
+  })
+
+  test('limpiar la búsqueda vacía también el campo', async ({ page }) => {
+    await openBook(page)
+    await page.locator('.rail__tabs button').nth(1).click()
+    const input = page.locator('.search input[type=search]')
+    await input.fill('libro')
+    await input.press('Enter')
+    await page.locator('.search__clear').click()
+    await expect(input).toHaveValue('')
+  })
+})
