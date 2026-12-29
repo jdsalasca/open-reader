@@ -10,7 +10,7 @@ let dbPromise: Promise<IDBDatabase> | null = null
 
 function openDb(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise
-  dbPromise = new Promise((resolve, reject) => {
+  const opening = new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION)
     request.onupgradeneeded = () => {
       const db = request.result
@@ -19,8 +19,13 @@ function openDb(): Promise<IDBDatabase> {
     }
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
+  }).catch((error) => {
+    // A failed open must not poison every later call until a reload.
+    dbPromise = null
+    throw error
   })
-  return dbPromise
+  dbPromise = opening
+  return opening
 }
 
 function tx<T>(
