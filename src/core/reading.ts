@@ -1,14 +1,11 @@
 import type { HighlightColor, HighlightStyle, ReadingFont, Settings, ThemeMode } from './types'
 
-export const HIGHLIGHT_COLORS: Record<
-  HighlightColor,
-  { label: string; hex: string; deep: string }
-> = {
-  amber: { label: 'Ámbar', hex: '#efc14a', deep: '#8a6414' },
-  rust: { label: 'Óxido', hex: '#e0673c', deep: '#8a2f14' },
-  sage: { label: 'Salvia', hex: '#8aa96c', deep: '#3f5727' },
-  sky: { label: 'Cielo', hex: '#5f9fc4', deep: '#1f4e68' },
-  iris: { label: 'Iris', hex: '#9285c9', deep: '#413a75' },
+export const HIGHLIGHT_COLORS: Record<HighlightColor, { hex: string; deep: string }> = {
+  amber: { hex: '#efc14a', deep: '#8a6414' },
+  rust: { hex: '#e0673c', deep: '#8a2f14' },
+  sage: { hex: '#8aa96c', deep: '#3f5727' },
+  sky: { hex: '#5f9fc4', deep: '#1f4e68' },
+  iris: { hex: '#9285c9', deep: '#413a75' },
 }
 
 export const COLOR_KEYS = Object.keys(HIGHLIGHT_COLORS) as HighlightColor[]
@@ -19,14 +16,7 @@ export const STICKY_COLORS: Record<'yellow' | 'purple', string> = {
   purple: '#b58ce0',
 }
 
-export const HIGHLIGHT_STYLES: Record<HighlightStyle, string> = {
-  highlight: 'Resaltado',
-  underline: 'Subrayado',
-  squiggly: 'Ondulado',
-  strike: 'Tachado',
-}
-
-export const STYLE_KEYS = Object.keys(HIGHLIGHT_STYLES) as HighlightStyle[]
+export const STYLE_KEYS: HighlightStyle[] = ['highlight', 'underline', 'squiggly', 'strike']
 
 const READING_THEME: Record<
   ThemeMode,

@@ -44,7 +44,7 @@ npm run dev      # http://localhost:5177
 ```bash
 npm run build    # dist/
 npm run preview
-npm test         # 27 pruebas de datos, i18n y exportación
+npm test         # pruebas unitarias: almacenamiento, índice, exportación y respaldo
 ```
 
 Requisitos: Node 20+.
