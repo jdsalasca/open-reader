@@ -1,5 +1,17 @@
-import { idbDel, idbGet, idbSet } from './idb'
-import type { Annotation, BookRecord, LibraryEntry, Settings } from './types'
+import { uid } from './format'
+import { idbGet, idbSet } from './idb'
+import { HIGHLIGHT_COLORS, STICKY_COLORS, STYLE_KEYS } from './reading'
+import type {
+  Annotation,
+  BookMeta,
+  BookProgress,
+  BookRecord,
+  HighlightColor,
+  HighlightStyle,
+  LibraryEntry,
+  Settings,
+  StickyColor,
+} from './types'
 
 const NS = 'openreader.v1'
 
@@ -57,11 +69,74 @@ function write(key: string, value: unknown): boolean {
   }
 }
 
+const COLORS = Object.keys(HIGHLIGHT_COLORS) as HighlightColor[]
+const STICKIES = Object.keys(STICKY_COLORS) as StickyColor[]
+
+/** Drops or repairs whatever a backup (or an old version) left in one mark. */
+function sanitizeAnnotation(value: unknown): Annotation | null {
+  if (!value || typeof value !== 'object') return null
+  const item = value as Partial<Annotation>
+  if (typeof item.cfi !== 'string' || !item.cfi) return null
+  const num = (v: unknown, fallback: number) =>
+    typeof v === 'number' && Number.isFinite(v) ? v : fallback
+  return {
+    id: typeof item.id === 'string' && item.id ? item.id : uid(),
+    kind: item.kind === 'bookmark' ? 'bookmark' : 'highlight',
+    cfi: item.cfi,
+    index: num(item.index, 0),
+    text: typeof item.text === 'string' ? item.text : '',
+    note: typeof item.note === 'string' ? item.note : '',
+    color: COLORS.includes(item.color as HighlightColor) ? (item.color as HighlightColor) : 'amber',
+    style: STYLE_KEYS.includes(item.style as HighlightStyle)
+      ? (item.style as HighlightStyle)
+      : 'highlight',
+    chapter: typeof item.chapter === 'string' ? item.chapter : '',
+    createdAt: num(item.createdAt, Date.now()),
+    ...(item.liked ? { liked: true } : {}),
+    ...(item.quoted ? { quoted: true } : {}),
+    ...(STICKIES.includes(item.sticky as StickyColor) ? { sticky: item.sticky } : {}),
+  }
+}
+
+const sanitizeAnnotations = (value: unknown): Annotation[] =>
+  (Array.isArray(value) ? value : [])
+    .map(sanitizeAnnotation)
+    .filter((item): item is Annotation => item !== null)
+
 const normalize = (record: BookRecord): BookRecord => ({
   meta: record.meta,
   progress: { ...EMPTY_PROGRESS, ...record.progress },
-  annotations: Array.isArray(record.annotations) ? record.annotations : [],
+  annotations: sanitizeAnnotations(record.annotations),
 })
+
+function sanitizeMeta(value: unknown): BookMeta | null {
+  if (!value || typeof value !== 'object') return null
+  const meta = value as Partial<BookMeta>
+  if (typeof meta.id !== 'string' || !meta.id) return null
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : Date.now())
+  return {
+    id: meta.id,
+    title: typeof meta.title === 'string' ? meta.title : 'Sin título',
+    author: typeof meta.author === 'string' ? meta.author : '',
+    format: typeof meta.format === 'string' ? meta.format : 'LIBRO',
+    fixedLayout: Boolean(meta.fixedLayout),
+    addedAt: num(meta.addedAt),
+    lastOpenedAt: num(meta.lastOpenedAt),
+  }
+}
+
+function sanitizeProgress(value: unknown): BookProgress {
+  const progress = (value ?? {}) as Partial<BookProgress>
+  const fraction =
+    typeof progress.fraction === 'number' && Number.isFinite(progress.fraction)
+      ? Math.min(1, Math.max(0, progress.fraction))
+      : 0
+  return {
+    cfi: typeof progress.cfi === 'string' ? progress.cfi : '',
+    fraction,
+    chapter: typeof progress.chapter === 'string' ? progress.chapter : '',
+  }
+}
 
 /* --- settings and library index (small, stays in localStorage) ------------ */
 
@@ -134,12 +209,6 @@ export async function saveBook(record: BookRecord): Promise<boolean> {
   }
 }
 
-export async function clearBook(id: string): Promise<void> {
-  await idbDel('books', id).catch(() => undefined)
-  storage()?.removeItem(bookKey(id))
-  removeFromLibrary(id)
-}
-
 /* --- backup --------------------------------------------------------------- */
 
 export interface Backup {
@@ -149,8 +218,6 @@ export interface Backup {
   exportedAt: string
   books: BookRecord[]
 }
-
-export const BACKUP_EXTENSION = '.eridu'
 
 export function exportBackup(records: BookRecord[]): string {
   const backup: Backup = {
@@ -173,12 +240,14 @@ export async function importBackup(json: string): Promise<number> {
         ? [parsed as BookRecord]
         : []
   let stored = 0
-  for (const record of books) {
-    if (!record?.meta?.id) continue
+  for (const raw of books) {
+    const record = (raw ?? {}) as Partial<BookRecord>
+    const meta = sanitizeMeta(record.meta)
+    if (!meta) continue
     const merged: BookRecord = {
-      meta: record.meta,
-      progress: { ...EMPTY_PROGRESS, ...record.progress },
-      annotations: (record.annotations ?? []).filter((a: Annotation) => a?.cfi),
+      meta,
+      progress: sanitizeProgress(record.progress),
+      annotations: sanitizeAnnotations(record.annotations),
     }
     if (await saveBook(merged)) {
       touchLibrary({

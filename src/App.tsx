@@ -14,6 +14,7 @@ import {
   saveSettings,
 } from './core/storage'
 import { forgetFile, rememberFile, reopenBook } from './core/handles'
+import { idbKeys } from './core/idb'
 import { downloadText } from './core/format'
 import { I18nProvider, resolveLocale, translate } from './i18n/index'
 import type { MessageKey } from './i18n/es'
@@ -80,8 +81,11 @@ export default function App() {
 
   const exportAll = useCallback(async () => {
     const records: BookRecord[] = []
-    for (const entry of listLibrary()) {
-      const record = await loadBook(entry.id)
+    // Every stored book, not just the 24 slots of the shelf index.
+    const ids = await idbKeys('books').catch(() => [])
+    for (const id of ids) {
+      if (typeof id !== 'string') continue
+      const record = await loadBook(id)
       if (record) records.push(record)
     }
     downloadText('open-reader-notas.eridu', exportBackup(records))

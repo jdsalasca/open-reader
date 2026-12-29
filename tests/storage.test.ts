@@ -13,7 +13,7 @@ import {
   saveSettings,
   touchLibrary,
 } from '../src/core/storage'
-import { resetIdb } from '../src/core/idb'
+import { idbKeys, resetIdb } from '../src/core/idb'
 import type { BookRecord } from '../src/core/types'
 
 const meta: BookRecord['meta'] = {
@@ -101,6 +101,16 @@ describe('books', () => {
     removeFromLibrary('a')
     expect(listLibrary().map((entry) => entry.id)).toEqual(['b'])
   })
+
+  it('stores every book even after the shelf drops the oldest entries', async () => {
+    for (let i = 0; i < 26; i++) {
+      const id = `book-${i}`
+      await saveBook({ meta: { ...meta, id }, progress: EMPTY_PROGRESS, annotations: [] })
+      touchLibrary({ id, title: 'T', author: '', format: 'EPUB', fraction: 0, lastOpenedAt: i })
+    }
+    expect(listLibrary()).toHaveLength(24)
+    expect((await idbKeys('books')).sort()).toHaveLength(26)
+  })
 })
 
 describe('backup', () => {
@@ -118,5 +128,52 @@ describe('backup', () => {
 
   it('rejects json that is not a backup', async () => {
     expect(await importBackup('{"hello":1}')).toBe(0)
+  })
+
+  it('repairs marks with unknown or missing values instead of throwing', async () => {
+    const json = JSON.stringify({
+      books: [
+        {
+          meta: { id: 'raro' },
+          progress: { fraction: 7, cfi: 3 },
+          annotations: [
+            {
+              id: 'a1',
+              cfi: 'epubcfi(/6/2)',
+              color: 'yellow',
+              style: 'bogus',
+              index: 'x',
+              text: 5,
+              note: null,
+              createdAt: 'hoy',
+              sticky: 'green',
+              liked: 1,
+            },
+            { id: 'drop', cfi: '' },
+            null,
+          ],
+        },
+        { meta: { id: 'roto' }, annotations: 'no es lista' },
+      ],
+    })
+    expect(await importBackup(json)).toBe(2)
+
+    const fixed = await loadBook('raro')
+    expect(fixed?.meta.title).toBe('Sin título')
+    expect(fixed?.progress).toEqual({ cfi: '', fraction: 1, chapter: '' })
+    expect(fixed?.annotations).toEqual([
+      expect.objectContaining({
+        id: 'a1',
+        kind: 'highlight',
+        color: 'amber',
+        style: 'highlight',
+        index: 0,
+        text: '',
+        note: '',
+        liked: true,
+      }),
+    ])
+    expect(fixed?.annotations[0].sticky).toBeUndefined()
+    expect((await loadBook('roto'))?.annotations).toEqual([])
   })
 })
