@@ -233,5 +233,19 @@ export const zh: Record<MessageKey, string> = {
   'shared.openFail': "无法下载这本书。",
   'margin.collapse': "隐藏笔记",
   'margin.expand': "显示笔记",
+  'reader.more': "更多选项",
+  'download.menu': "下载",
+  'download.original': "下载原文件",
+  'download.originalHint': "{format} · {size}",
+  'download.pdf': "下载为 PDF",
+  'download.pdfHint': "A5 版式，含封面、章节与页码",
+  'download.pdfHintComic': "将漫画每一页合为 PDF",
+  'download.pdfBusy': "正在生成 PDF…",
+  'download.originalDone': "正在下载 {name}",
+  'download.pdfDone': "PDF 已生成：{name}",
+  'download.error.unsupported':
+    "这本书包含 PDF 暂时无法绘制的字符（中文、阿拉伯文、表情符号…）。请下载原文件。",
+  'download.error.empty': "没有找到可生成 PDF 的文本，请下载原文件。",
+  'download.error.failed': "无法生成 PDF，请重试。",
 }
 

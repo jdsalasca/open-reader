@@ -27,6 +27,10 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
 - **Citas.** Selecciona un fragmento y guárdalo como cita: sale una tarjeta de
   1200×800 con el texto, el autor y el libro, descargable en PNG. Las citas
   quedan marcadas con ★ y salen aparte en la exportación.
+- **Descargar y exportar a PDF.** El menú ⋮ del lector baja el archivo original
+  (EPUB, MOBI, AZW3, FB2, CBZ o PDF) o arma una edición A5 en PDF con portada,
+  portadilla, capítulos, cursivas y negritas, encabezados y folios. Los cómics
+  CBZ salen como un PDF con sus páginas.
 - **Exporta a `.eridu` o Markdown.** El `.eridu` es el respaldo completo (JSON
   con extensión propia); el Markdown deja las notas listas para pegar en un
   trabajo, con cita textual, capítulo y nota.
@@ -233,6 +237,9 @@ con `patch (open-reader)`:
 - En PDF la selección depende de la capa de texto que traiga el archivo; un PDF
   escaneado sin OCR no se puede resaltar.
 - La búsqueda dentro del libro no está disponible en PDF.
+- La exportación a PDF usa IBM Plex Serif (OFL): cubre alfabetos latinos, griego
+  y cirílico. Los libros en chino, árabe, hebreo o con emoji muestran un aviso y
+  se descargan en su formato original.
 
 ## Licencia
 

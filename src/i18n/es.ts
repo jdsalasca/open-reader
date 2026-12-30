@@ -239,6 +239,20 @@ export const es = {
   'shared.openFail': "No se pudo descargar el libro.",
   'margin.collapse': "Ocultar notas",
   'margin.expand': "Mostrar notas",
+  'reader.more': "Más opciones",
+  'download.menu': "Descargar",
+  'download.original': "Descargar original",
+  'download.originalHint': "{format} · {size}",
+  'download.pdf': "Descargar en PDF",
+  'download.pdfHint': "Edición A5 con portada, capítulos y folios",
+  'download.pdfHintComic': "Un PDF con todas las páginas del cómic",
+  'download.pdfBusy': "Preparando PDF…",
+  'download.originalDone': "Descargando {name}",
+  'download.pdfDone': "PDF listo: {name}",
+  'download.error.unsupported':
+    "Este libro usa caracteres que el PDF no dibuja (chino, árabe, emoji…). Descarga el original.",
+  'download.error.empty': "No se encontró texto para armar el PDF. Prueba con el original.",
+  'download.error.failed': "No se pudo generar el PDF. Prueba de nuevo.",
 } as const
 
 export type MessageKey = keyof typeof es

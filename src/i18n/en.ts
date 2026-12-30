@@ -239,5 +239,19 @@ export const en: Record<MessageKey, string> = {
   'shared.openFail': "Could not download the book.",
   'margin.collapse': "Hide notes",
   'margin.expand': "Show notes",
+  'reader.more': "More options",
+  'download.menu': "Download",
+  'download.original': "Download original",
+  'download.originalHint': "{format} · {size}",
+  'download.pdf': "Download as PDF",
+  'download.pdfHint': "A5 edition with cover, chapters and page numbers",
+  'download.pdfHintComic': "A PDF with every comic page",
+  'download.pdfBusy': "Preparing PDF…",
+  'download.originalDone': "Downloading {name}",
+  'download.pdfDone': "PDF ready: {name}",
+  'download.error.unsupported':
+    "This book uses characters the PDF cannot draw yet (Chinese, Arabic, emoji…). Download the original instead.",
+  'download.error.empty': "No text was found to build the PDF. Try the original instead.",
+  'download.error.failed': "Could not generate the PDF. Try again.",
 }
 

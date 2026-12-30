@@ -1,7 +1,7 @@
 {
   "name": "open-reader",
   "private": true,
-  "version": "1.7.1",
+  "version": "1.8.0",
   "type": "module",
   "description": "Lector de EPUB, MOBI y PDF en el navegador con notas, resaltados y marcadores. Sin cuentas, sin servidor.",
   "scripts": {
@@ -20,6 +20,7 @@
   "dependencies": {
     "@zip.js/zip.js": "^2.7.60",
     "fflate": "^0.8.2",
+    "jspdf": "^3.0.4",
     "pdfjs-dist": "5.5.207",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icons'
 import { formatOf, titleFromName } from '../../core/book'
 import { useI18n } from '../../i18n'
 import { useReader } from '../../viewer/ReaderContext'
+import DownloadMenu from './DownloadMenu'
 
 interface Props {
   file: File
@@ -78,6 +79,8 @@ export default function TopBar({ file, onExit, onHelp, actions }: Props) {
           <Icon name="list" />
         </button>
       </div>
+
+      <DownloadMenu file={file} />
     </header>
   )
 }

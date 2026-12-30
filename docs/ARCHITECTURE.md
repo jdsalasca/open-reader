@@ -18,6 +18,8 @@ src/
     reading.ts            CSS que se inyecta dentro del libro
     mark.ts               dibujo de resaltados y estilo de búsqueda
     quoteCard.ts          tarjeta de cita 1200×800 en canvas
+    covers.ts             paleta estable de portadas (estantería y PDF)
+    exportPdf.ts          exportación A5: extracción, maquetación y jsPDF
     exportMarkdown.ts     notas → Markdown
     toc.ts                normalización del índice
     foliate.ts            tipos del motor + helpers
@@ -50,6 +52,7 @@ src/
     ShelfScreen.tsx       portada: arrastrar, estantería, exportar
     reader/ReaderScreen.tsx  orquesta: estado, persistencia, atajos, layout
     reader/TopBar.tsx     barra superior (acciones de plugins + chrome)
+    reader/DownloadMenu.tsx  menú ⋮: original o PDF maquetado (carga diferida)
     reader/BookPanel.tsx  panel lateral (pestañas del registro)
     reader/StatusBar.tsx  progreso y navegación
 

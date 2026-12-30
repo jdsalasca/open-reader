@@ -31,6 +31,7 @@ export type IconName =
   | 'eye'
   | 'eye-off'
   | 'help'
+  | 'dots'
 
 const PATHS: Record<IconName, React.ReactNode> = {
   'arrow-left': <path d="M12 5 5 12l7 7M5 12h14" />,
@@ -125,6 +126,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <circle cx="12" cy="12" r="9" />
       <path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.8-2.7 2-2.7 3.6" />
       <path d="M12 17h.01" />
+    </>
+  ),
+  dots: (
+    <>
+      <circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none" />
     </>
   ),
 }

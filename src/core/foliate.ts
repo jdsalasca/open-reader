@@ -27,7 +27,7 @@ export interface FoliateRenderer extends HTMLElement {
 export interface FoliateBook {
   metadata?: Record<string, unknown>
   toc?: TocItem[]
-  sections: { id: unknown }[]
+  sections: { id: unknown; createDocument?: () => Promise<Document> }[]
   dir?: string
 }
 

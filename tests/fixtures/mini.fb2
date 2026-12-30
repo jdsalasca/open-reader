@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">
+  <description>
+    <title-info>
+      <book-title>Cuento en FB2</book-title>
+      <author><first-name>Lola</first-name><last-name>Prueba</last-name></author>
+    </title-info>
+  </description>
+  <body>
+    <section>
+      <title><p>El principio</p></title>
+      <p>Había una vez un lector que exportaba sus libros con cariño.</p>
+      <p>Y colorín colorado, este cuento se ha acabado.</p>
+    </section>
+  </body>
+</FictionBook>

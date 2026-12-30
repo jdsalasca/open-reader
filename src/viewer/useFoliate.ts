@@ -14,6 +14,7 @@ import {
   bookTitle,
   createView,
   toLocation,
+  type FoliateBook,
   type FoliateLocation,
   type FoliateView,
 } from '../core/foliate'
@@ -25,6 +26,8 @@ export interface BookInfo {
   author: string
   toc: TocItem[]
   fixedLayout: boolean
+  /** The engine's parsed book, for exporting its sections. */
+  source: FoliateBook
 }
 
 export interface Rect {
@@ -370,6 +373,7 @@ export function useFoliate(options: FoliateOptions) {
           author: bookAuthor(view.book.metadata),
           toc: normalizeToc(view.book.toc),
           fixedLayout,
+          source: view.book,
         })
 
         if (!fixedLayout) {
