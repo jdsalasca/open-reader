@@ -42,9 +42,10 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
   los archivos como descarga, nunca como página.
 - **Tres idiomas.** Español, English y 简体中文, con detección automática del
   idioma del dispositivo. La tuerca de la portada cambia idioma y tema.
-- **Dos personalidades.** *Papel* (claro): textura de papel verjurado, cinta
-  washi, esquinas dobladas y sombra de lomo. *Grafito* (oscuro): mesa de
-  grafito, reglas mecánicas, acento cobre y también la página oscura.
+- **Dos personalidades lofi.** *Papel* (claro): crema cálido con brillos
+  pastel, esquinas redondas, cinta washi y sombras suaves. *Noche* (oscura):
+  ciruela profundo con lucecitas y brillos tenues, acento durazno y la página
+  también oscura.
 
 ## Empezar
 

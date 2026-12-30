@@ -3,13 +3,13 @@ import type { CSSProperties } from 'react'
 // Deterministic shelf covers: the same book always gets the same cover, in
 // both themes. Decorative only — the title and author are also in the card.
 const COVERS = [
-  { bg: '#2f4a3f', ink: '#f4ecd8' },
-  { bg: '#8a3a20', ink: '#f9eedc' },
-  { bg: '#2f3f63', ink: '#f1ead9' },
-  { bg: '#7a5a18', ink: '#fbf2d9' },
-  { bg: '#5a2f47', ink: '#f7e9df' },
-  { bg: '#2e4a52', ink: '#eff0e4' },
-  { bg: '#3d3a36', ink: '#f1e9d6' },
+  { bg: '#5f7a6a', ink: '#f6efdf' },
+  { bg: '#a65f4e', ink: '#fbf1e4' },
+  { bg: '#5c6b8a', ink: '#f3eee0' },
+  { bg: '#a98a5a', ink: '#fdf6e6' },
+  { bg: '#7c5d7a', ink: '#f8eff0' },
+  { bg: '#4f7a80', ink: '#f1f3e9' },
+  { bg: '#5a5560', ink: '#f1e9dd' },
 ]
 
 function coverOf(title: string) {

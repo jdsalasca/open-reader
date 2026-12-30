@@ -41,7 +41,7 @@ export const zh: Record<MessageKey, string> = {
   'shelf.languageAuto': '自动',
   'shelf.theme': '主题',
   'theme.light': "纸张",
-  'theme.dark': "工业",
+  'theme.dark': "夜晚",
 
   'reader.back': '返回书架',
   'reader.bookmark': '标记本页 (b)',

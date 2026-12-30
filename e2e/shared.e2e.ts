@@ -61,6 +61,16 @@ test('la estantería compartida abre un libro y queda guardado en local aunque e
   await expect(page).toHaveTitle(/· Open Reader$/, { timeout: 30_000 })
 })
 
+test('si la API compartida falla, la estantería local sigue funcionando (fail-open)', async ({ page }) => {
+  await page.route('**/api/books**', (route) => route.abort())
+  await page.goto('/')
+  await expect(page.locator('.shared')).toHaveCount(0)
+  await expect(page.locator('section.drop')).toBeVisible()
+  await expect(page.locator('.hero')).toBeVisible()
+  await page.setInputFiles('input[type=file]', EPUB)
+  await page.waitForSelector('foliate-view', { timeout: 30_000 })
+})
+
 test('compartir un libro rechaza formatos raros en el cliente y sube los válidos', async ({ page }) => {
   const uploaded: unknown[] = []
   let posts = 0

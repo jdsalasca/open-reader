@@ -42,7 +42,7 @@ export const en: Record<MessageKey, string> = {
   'shelf.languageAuto': 'Automatic',
   'shelf.theme': 'Theme',
   'theme.light': "Paper",
-  'theme.dark': "Industrial",
+  'theme.dark': "Night",
 
   'reader.back': 'Back to the shelf',
   'reader.bookmark': 'Bookmark this page (b)',

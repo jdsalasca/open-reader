@@ -179,7 +179,9 @@ estorba:
   (el tipo `MessageKey` obliga). `store.t` es para los plugins que corren fuera
   de un componente (atajos).
 - Estilos en SCSS con tokens (`_tokens.scss`), nada inline; dos personalidades
-  (`paper` / `industrial`) resueltas por variables y `_decor.scss`.
+  lofi (`paper` / `industrial`, mostradas como «Papel» y «Noche») resueltas por
+  variables, `_decor.scss` (brillos pastel, estrellas) y `_lofi.scss` (formas
+  redondeadas, sin mayúsculas forzadas, sombras suaves).
 - Commits atómicos en imperativo; cada paso del refactor deja la app funcionando.
 
 ## 6. Verificación

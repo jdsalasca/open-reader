@@ -40,7 +40,7 @@ export const es = {
   'shelf.languageAuto': 'Automático',
   'shelf.theme': 'Tema',
   'theme.light': "Papel",
-  'theme.dark': "Industrial",
+  'theme.dark': "Noche",
 
   'reader.back': 'Volver a la estantería',
   'reader.bookmark': 'Marcar esta página (b)',

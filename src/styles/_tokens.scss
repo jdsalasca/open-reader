@@ -1,5 +1,5 @@
-// Design tokens: "papercraft industrial".
-// Warm paper, steel rules, mono labels, one oxide accent. Light and dark.
+// Design tokens: lofi paper & night desk.
+// Soft corners, warm muted colours, gentle shadows. Light and dark.
 
 :root {
   --f-display: 'Fraunces', Georgia, serif;
@@ -7,39 +7,43 @@
   --f-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
   --f-read: 'Literata', Georgia, 'Times New Roman', serif;
 
-  --r-sm: 2px;
-  --r-md: 3px;
-  --r-lg: 6px;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
 
   --rail-w: 320px;
   --topbar-h: 56px;
   --status-h: 44px;
 
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease: cubic-bezier(0.22, 0.68, 0.3, 1);
 
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
 }
 
 :root[data-theme='paper'] {
   color-scheme: light;
-  --bg: #e7e0d2;
-  --bg-2: #efe9dd;
-  --bg-3: #e2dac9;
-  --sheet: #f7f2e6;
-  --ink: #241f19;
-  --ink-2: #5c5548;
-  --ink-3: #675f51;
-  --rule: #c9bfa9;
-  --rule-2: #dcd3c0;
-  --accent: #9a4326;
-  --accent-2: #8a3a20;
-  --accent-soft: rgba(168, 73, 42, 0.1);
-  --danger: #9c2f2f;
+  --bg: #f1e7d3;
+  --bg-2: #f9f2e3;
+  --bg-3: #e8dbc3;
+  --sheet: #fbf5e8;
+  --ink: #463c33;
+  --ink-2: #6a5d51;
+  --ink-3: #736557;
+  --rule: #e3d5bd;
+  --rule-2: #eee3cf;
+  --accent: #a55235;
+  --accent-2: #8f4429;
+  --accent-soft: rgba(165, 82, 53, 0.1);
+  --danger: #b04a3f;
   --on-accent: #fdf6ec;
-  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.55);
-  --shadow-2: 0 22px 40px -30px rgba(40, 28, 10, 0.65);
-  --grain: 0.4;
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.5);
+  --shadow-2: 0 24px 50px -34px rgba(90, 62, 40, 0.55);
+  --grain: 0.22;
   --grain-blend: multiply;
+  --glow-a: rgba(230, 168, 126, 0.34);
+  --glow-b: rgba(168, 181, 200, 0.3);
+  --glow-c: rgba(190, 176, 205, 0.26);
   --sticky-yellow: #f4e6a4;
   --sticky-purple: #ded0f2;
   --sticky-ink: #322a18;
@@ -49,28 +53,27 @@
 
 :root[data-theme='industrial'] {
   color-scheme: dark;
-  --bg: #191a17;
-  --bg-2: #212220;
-  --bg-3: #121310;
-  --sheet: #262724;
-  --ink: #ebe5d4;
-  --ink-2: #c2bcab;
-  --ink-3: #9c9786;
-  --rule: #3a3b35;
-  --rule-2: #2e2f2a;
-  --accent: #d98a54;
-  --accent-2: #c27441;
-  --accent-soft: rgba(217, 138, 84, 0.14);
-  --danger: #e06c5e;
-  --on-accent: #1d140d;
+  --bg: #201b29;
+  --bg-2: #292331;
+  --bg-3: #16131d;
+  --sheet: #2e2838;
+  --ink: #efe6d8;
+  --ink-2: #c9bfd2;
+  --ink-3: #a89eb7;
+  --rule: #40374f;
+  --rule-2: #352d42;
+  --accent: #e9a27c;
+  --accent-2: #d98a64;
+  --accent-soft: rgba(233, 162, 124, 0.14);
+  --danger: #ef8f8f;
+  --on-accent: #241812;
   --shadow-1: none;
-  --shadow-2: 0 18px 40px -26px rgba(0, 0, 0, 0.85);
+  --shadow-2: 0 24px 50px -30px rgba(0, 0, 0, 0.7);
   --grain: 0;
   --grain-blend: normal;
-  --f-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --r-sm: 2px;
-  --r-md: 3px;
-  --r-lg: 6px;
+  --glow-a: rgba(233, 162, 124, 0.16);
+  --glow-b: rgba(139, 147, 196, 0.16);
+  --glow-c: rgba(178, 143, 189, 0.12);
   --sticky-yellow: #e6d795;
   --sticky-purple: #d2c2e8;
   --sticky-ink: #2a2416;

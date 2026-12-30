@@ -37,9 +37,9 @@ describe('bookStyles', () => {
   it('paints the reading surface with the active theme', () => {
     const light = bookStyles(DEFAULT_SETTINGS, 'paper')
     const dark = bookStyles(DEFAULT_SETTINGS, 'industrial')
-    expect(light).toContain('#fbf6ea')
-    expect(dark).toContain('#1b1c19')
-    expect(dark).toContain('#e4ddc9')
+    expect(light).toContain('#fbf5e7')
+    expect(dark).toContain('#221e2a')
+    expect(dark).toContain('#e8dfd0')
     expect(light).toContain('--overlayer-highlight-blend-mode: multiply')
     expect(dark).toContain('--overlayer-highlight-blend-mode: screen')
   })

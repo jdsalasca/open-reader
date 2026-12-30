@@ -37,18 +37,18 @@ const READING_THEME: Record<
   { paper: string; ink: string; accent: string; blend: string; opacity: string }
 > = {
   paper: {
-    paper: '#fbf6ea',
-    ink: '#241f19',
-    accent: '#a3371c',
+    paper: '#fbf5e7',
+    ink: '#4a3f34',
+    accent: '#a55235',
     blend: 'multiply',
-    opacity: '0.34',
+    opacity: '0.32',
   },
   industrial: {
-    paper: '#1b1c19',
-    ink: '#e4ddc9',
-    accent: '#e09a66',
+    paper: '#221e2a',
+    ink: '#e8dfd0',
+    accent: '#e9a27c',
     blend: 'screen',
-    opacity: '0.42',
+    opacity: '0.4',
   },
 }
 
