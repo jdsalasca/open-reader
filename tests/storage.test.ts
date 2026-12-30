@@ -53,6 +53,38 @@ describe('settings', () => {
       vi.unstubAllGlobals()
     }
   })
+
+  it('bumps the untouched default font size once on phone screens', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: String(query).includes('max-width: 640px'),
+      media: query,
+    }))
+    try {
+      localStorage.setItem(
+        'openreader.v1.settings',
+        JSON.stringify({ ...DEFAULT_SETTINGS, version: 2, fontSize: 100 }),
+      )
+      const migrated = loadSettings()
+      expect(migrated.fontSize).toBe(115)
+      expect(migrated.version).toBe(3)
+
+      // A size the reader already picked is respected.
+      localStorage.setItem(
+        'openreader.v1.settings',
+        JSON.stringify({ ...DEFAULT_SETTINGS, version: 2, fontSize: 132 }),
+      )
+      expect(loadSettings().fontSize).toBe(132)
+
+      // Going back to 100 after the migration stays at 100.
+      localStorage.setItem(
+        'openreader.v1.settings',
+        JSON.stringify({ ...DEFAULT_SETTINGS, version: 3, fontSize: 100 }),
+      )
+      expect(loadSettings().fontSize).toBe(100)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })
 
 describe('books', () => {

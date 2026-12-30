@@ -5,6 +5,10 @@ import { bytes, downloadBlob } from '../../core/format'
 import { useI18n } from '../../i18n'
 import { useReader } from '../../viewer/ReaderContext'
 
+const FONT_MIN = 85
+const FONT_MAX = 150
+const FONT_STEP = 10
+
 interface Props {
   file: File
 }
@@ -17,7 +21,7 @@ type Busy = 'pdf' | null
  */
 export default function DownloadMenu({ file }: Props) {
   const { t, locale } = useI18n()
-  const { book, ready, flash } = useReader()
+  const { book, ready, flash, settings, patchSettings } = useReader()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState<Busy>(null)
   const root = useRef<HTMLDivElement | null>(null)
@@ -85,6 +89,11 @@ export default function DownloadMenu({ file }: Props) {
     }
   }
 
+  const stepFont = (delta: number) =>
+    patchSettings({
+      fontSize: Math.min(FONT_MAX, Math.max(FONT_MIN, settings.fontSize + delta)),
+    })
+
   const downloadOriginal = () => {
     close()
     downloadBlob(file.name, file)
@@ -148,7 +157,37 @@ export default function DownloadMenu({ file }: Props) {
       </button>
 
       {open && (
-        <div className="menu" role="menu" aria-label={t('download.menu')} onKeyDown={onMenuKey}>
+        <div className="menu" role="menu" aria-label={t('reader.more')} onKeyDown={onMenuKey}>
+          <div className="menu__size" role="group" aria-label={t('reader.textSize')}>
+            <span className="menu__size-label">{t('reader.textSize')}</span>
+            <span className="menu__steps">
+              <button
+                className="menu__step"
+                role="menuitem"
+                type="button"
+                aria-label={t('reader.textSmaller')}
+                disabled={settings.fontSize <= FONT_MIN}
+                onClick={() => stepFont(-FONT_STEP)}
+              >
+                A−
+              </button>
+              <span className="menu__size-value" aria-hidden="true">
+                {settings.fontSize}%
+              </span>
+              <button
+                className="menu__step"
+                role="menuitem"
+                type="button"
+                aria-label={t('reader.textBigger')}
+                disabled={settings.fontSize >= FONT_MAX}
+                onClick={() => stepFont(FONT_STEP)}
+              >
+                A+
+              </button>
+            </span>
+          </div>
+          <span className="menu__sep" aria-hidden="true" />
+
           <button className="menu__item" role="menuitem" type="button" onClick={downloadOriginal}>
             <span className="menu__icon" aria-hidden="true">
               <Icon name="download" size={16} />

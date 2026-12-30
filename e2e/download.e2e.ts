@@ -89,8 +89,23 @@ test.describe('descargar y exportar a PDF', () => {
     await more.focus()
     await page.keyboard.press('ArrowDown')
     await expect(page.locator('.menu')).toBeVisible()
-    await expect(page.locator('.menu__item').first()).toBeFocused()
+    await expect(page.locator('.menu__step').first()).toBeFocused()
     await page.keyboard.press('ArrowDown')
-    await expect(page.locator('.menu__item').nth(1)).toBeFocused()
+    await expect(page.locator('.menu__step').nth(1)).toBeFocused()
+  })
+
+  test('el menú agranda la letra sin cerrarse', async ({ page }) => {
+    await openBook(page, EPUB)
+    const before = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('openreader.v1.settings') ?? '{}').fontSize,
+    )
+    await page.locator('.more > button').click()
+    await page.locator('.menu__step').nth(1).click()
+    await expect(page.locator('.menu')).toBeVisible()
+    await expect(page.locator('.menu__size-value')).toHaveText(`${before + 10}%`)
+    const after = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('openreader.v1.settings') ?? '{}').fontSize,
+    )
+    expect(after).toBe(before + 10)
   })
 })

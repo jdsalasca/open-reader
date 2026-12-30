@@ -305,8 +305,16 @@ export function createSharedServer({
         }
         if (!out.write(chunk)) {
           await new Promise((resolve, reject) => {
-            out.once('drain', resolve)
-            out.once('error', reject)
+            const onDrain = () => {
+              out.off('error', onError)
+              resolve()
+            }
+            const onError = (error) => {
+              out.off('drain', onDrain)
+              reject(error)
+            }
+            out.once('drain', onDrain)
+            out.once('error', onError)
           })
         }
       }

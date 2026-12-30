@@ -52,6 +52,11 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
   y deriva título, autor y nombre de descarga.
 - **Tres idiomas.** Español, English y 简体中文, con detección automática del
   idioma del dispositivo. La tuerca de la portada cambia idioma y tema.
+- **Bien en el celular.** En pantallas de teléfono el texto arranca más
+  grande (115 %) y la columna usa mejor el ancho; la barra de selección tiene
+  botones más cómodos y el menú ⋮ trae A− / A+ para cambiar el tamaño sin
+  abrir Ajustes. En móvil se ocultan los atajos de teclado y la pantalla
+  completa, que no aplican ahí.
 - **Dos personalidades lofi.** *Papel* (claro): crema cálido con brillos
   pastel, esquinas redondas, cinta washi y sombras suaves. *Noche* (oscura):
   ciruela profundo con lucecitas y brillos tenues, acento durazno y la página

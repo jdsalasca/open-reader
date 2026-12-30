@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
   keepAwake: false,
   spread: 'single',
   pageTurn: true,
-  version: 2,
+  version: 3,
 }
 
 export const EMPTY_PROGRESS = { cfi: '', fraction: 0, chapter: '' }
@@ -164,6 +164,14 @@ export function loadSettings(): Settings {
     if (font === 'sans') merged.readingFont = 'legible'
     if (font === 'book') merged.readingFont = 'descanso'
     merged.version = 2
+  }
+  if ((saved?.version ?? 1) < 3) {
+    // On phones the 16px default felt tiny: bump the untouched default once.
+    const phone =
+      typeof globalThis.matchMedia === 'function' &&
+      globalThis.matchMedia('(max-width: 640px)').matches
+    if (phone && merged.fontSize === 100) merged.fontSize = 115
+    merged.version = 3
   }
   return merged
 }

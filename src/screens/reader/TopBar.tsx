@@ -56,14 +56,19 @@ export default function TopBar({ file, onExit, onHelp, actions }: Props) {
         {actions.map((Action, index) => (
           <Action key={index} />
         ))}
-        <button className="icon-btn" type="button" onClick={onHelp} title={t('help.title')}>
+        <button
+          className="icon-btn topbar__help"
+          type="button"
+          onClick={onHelp}
+          title={t('help.title')}
+        >
           <Icon name="help" />
         </button>
         <button className="icon-btn" type="button" onClick={toggleTheme} title={t('reader.theme')}>
           <Icon name={settings.theme === 'industrial' ? 'sun' : 'moon'} />
         </button>
         <button
-          className="icon-btn"
+          className="icon-btn topbar__fullscreen"
           type="button"
           onClick={() => void toggleFullscreen()}
           title={t('reader.fullscreen')}

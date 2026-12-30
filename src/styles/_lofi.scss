@@ -444,13 +444,54 @@ kbd {
 }
 
 @media (max-width: 720px) {
+  /* The topbar's panel button is enough on phones; no edge tab over the page. */
+  .rail__handle {
+    display: none;
+  }
+
+  .selbar {
+    top: calc(var(--topbar-h) + 4px);
+    gap: 6px;
+    max-width: calc(100vw - 12px);
+    padding: 6px 8px;
+    border-radius: 18px;
+  }
+
   .selbar .swatch {
-    width: 22px;
-    height: 22px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .selbar .style-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .selbar__sticky {
+    width: 32px;
+    height: 32px;
+  }
+
+  .selbar__close {
+    width: 30px;
+    height: 30px;
   }
 
   .selbar__group {
-    gap: 5px;
+    gap: 4px;
+  }
+
+  .selbar__action {
+    padding: 7px 8px;
+    font-size: 0.78rem;
+  }
+
+  .selbar__rule {
+    display: none;
+  }
+
+  .selbar button {
+    -webkit-tap-highlight-color: transparent;
   }
 }
 

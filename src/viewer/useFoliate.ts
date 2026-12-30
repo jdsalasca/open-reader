@@ -80,7 +80,9 @@ function applyLayout(view: FoliateView, settings: Settings): void {
     view.renderer.setAttribute('gap', `${SPREAD_GAP}%`)
   } else {
     view.renderer.setAttribute('max-inline-size', '4000px')
-    view.renderer.setAttribute('gap', '15%')
+    // Phones get slimmer page margins so the text column is comfortable.
+    const width = window.innerWidth
+    view.renderer.setAttribute('gap', width <= 480 ? '8%' : width <= 700 ? '10%' : '15%')
   }
 }
 
@@ -434,6 +436,16 @@ export function useFoliate(options: FoliateOptions) {
     applyLayout(view, options.settings)
     view.renderer.setStyles?.(bookStyles(options.settings, options.theme, view.isFixedLayout))
   }, [options.settings, options.theme])
+
+  // Rotation or a resized window changes which margin rule applies.
+  useEffect(() => {
+    const onResize = () => {
+      const view = viewRef.current
+      if (view?.renderer) applyLayout(view, settingsRef.current)
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
 
   // --- annotations -----------------------------------------------------------
   useEffect(() => {
