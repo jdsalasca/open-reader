@@ -94,9 +94,19 @@ export function bookStyles(
     }
     p, li, blockquote, dd, dt, figcaption {
       line-height: ${settings.lineHeight} !important;
-      text-align: ${settings.justify ? 'justify' : 'start'} !important;
       -webkit-hyphens: ${settings.hyphens ? 'auto' : 'manual'};
       hyphens: ${settings.hyphens ? 'auto' : 'manual'};
+    }
+    ${
+      settings.justify
+        ? fixedLayout
+          ? ''
+          : `
+    /* Smart justification: decided block by block in justify.ts */
+    .or-justify { text-align: justify !important; text-align-last: start !important; }
+    .or-ragged { text-align: start !important; text-align-last: start !important; }
+    `
+        : 'p, li, blockquote, dd, dt, figcaption { text-align: start !important; }'
     }
     a, a:visited { color: ${t.accent}; text-decoration-color: currentColor; }
     img, svg, video { max-width: 100% !important; height: auto !important; }

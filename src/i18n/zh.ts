@@ -124,6 +124,7 @@ export const zh: Record<MessageKey, string> = {
   'settings.lineHeight': '行距',
   'settings.column': '栏宽',
   'settings.justify': '两端对齐',
+  'settings.justifyHint': '仅当词间距均匀时才两端对齐，否则自动改为左对齐。',
   'settings.hyphens': '自动断词',
   'wake.title': "保持屏幕常亮",
   'wake.on': "屏幕将保持常亮",

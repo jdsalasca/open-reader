@@ -183,6 +183,7 @@ function SettingsPanel() {
           label={t('settings.justify')}
           checked={settings.justify}
           onChange={(justify) => patchSettings({ justify })}
+          hint={t('settings.justifyHint')}
         />
         <Toggle
           label={t('settings.hyphens')}

@@ -74,6 +74,11 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
   de Ajustes comparten el pulgar redondo y el relleno acento de la barra de
   progreso; en el celular los botones miden 40 px, el panel no deja pestañas
   sueltas y los diálogos ocultan las indicaciones de teclado.
+- **Justificación con criterio.** Al justificar, cada párrafo se mide después
+  de maquetar: si algún espacio entre palabras se estira más de la cuenta
+  (columna estrecha, letra muy grande, una palabra larga), ese párrafo pasa a
+  alinearse a la izquierda; nunca verás huecos enormes entre palabras. Los
+  bloques centrados, a la derecha o con saltos de línea del libro se respetan.
 
 ## Empezar
 

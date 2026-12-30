@@ -8,6 +8,7 @@ import type {
   TocItem,
 } from '../core/types'
 import { bookStyles, SPREAD_GAP, spreadNominalWidth } from '../core/reading'
+import { smartJustifyDocument } from '../core/justify'
 import { drawAnnotation, searchDraw, searchDrawOptions } from '../core/mark'
 import {
   bookAuthor,
@@ -158,12 +159,29 @@ export function useFoliate(options: FoliateOptions) {
   const openedFile = useRef<File | null>(null)
   const spreadRef = useRef(options.settings.spread)
   const turning = useRef(false)
+  const resizeTimer = useRef<number | undefined>(undefined)
   /** Forces a reopen of fixed-layout books, whose spreads are baked at open. */
   const [reopenTick, setReopenTick] = useState(0)
 
   handlers.current = options
   annotationsRef.current = options.annotations
   settingsRef.current = options.settings
+
+  /** Re-evaluate smart justification on every loaded content document. */
+  const applySmartJustify = useCallback((only?: Document[]) => {
+    const view = viewRef.current
+    if (!view || view.isFixedLayout || !view.renderer?.getContents) return
+    const docs = only ?? (view.renderer.getContents() ?? []).map((content) => content.doc)
+    const on = settingsRef.current.justify
+    for (const doc of docs) {
+      if (!doc) continue
+      try {
+        smartJustifyDocument(doc, on)
+      } catch (error) {
+        console.warn('[justify]', error)
+      }
+    }
+  }, [])
 
   /** A page can still be painting its text layer: try again in a moment. */
   const scheduleRetry = useCallback(() => {
@@ -349,6 +367,12 @@ export function useFoliate(options: FoliateOptions) {
         settle = window.setTimeout(() => readSelection(doc, index), 120)
       })
       doc.addEventListener('keydown', (event) => handlers.current.onKeyDown(event as KeyboardEvent))
+      applySmartJustify([doc])
+      doc.fonts?.ready
+        .then(() => {
+          if (!disposed && doc.defaultView) applySmartJustify([doc])
+        })
+        .catch(() => undefined)
       requestAnimationFrame(() => redraw())
     }
 
@@ -438,7 +462,10 @@ export function useFoliate(options: FoliateOptions) {
         if (disposed) return
         // the first section can finish loading before the renderer exposes its
         // contents, so paint once more now that the page is definitely there
-        requestAnimationFrame(() => redraw())
+        requestAnimationFrame(() => {
+          redraw()
+          applySmartJustify()
+        })
         handlers.current.onReady()
       } catch (error) {
         if (!disposed) handlers.current.onError(error)
@@ -478,17 +505,24 @@ export function useFoliate(options: FoliateOptions) {
     if (!view?.renderer) return
     applyLayout(view, options.settings)
     view.renderer.setStyles?.(bookStyles(options.settings, options.theme, view.isFixedLayout))
-  }, [options.settings, options.theme])
+    const frame = requestAnimationFrame(() => applySmartJustify())
+    return () => cancelAnimationFrame(frame)
+  }, [options.settings, options.theme, applySmartJustify])
 
   // Rotation or a resized window changes which margin rule applies.
   useEffect(() => {
     const onResize = () => {
       const view = viewRef.current
       if (view?.renderer) applyLayout(view, settingsRef.current)
+      window.clearTimeout(resizeTimer.current)
+      resizeTimer.current = window.setTimeout(() => applySmartJustify(), 120)
     }
     window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.clearTimeout(resizeTimer.current)
+    }
+  }, [applySmartJustify])
 
   // --- annotations -----------------------------------------------------------
   useEffect(() => {

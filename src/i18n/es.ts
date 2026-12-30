@@ -127,6 +127,8 @@ export const es = {
   'settings.lineHeight': 'Interlineado',
   'settings.column': 'Ancho de columna',
   'settings.justify': 'Justificar texto',
+  'settings.justifyHint':
+    'Solo se justifica cuando los espacios entre palabras quedan parejos; si no, el párrafo se alinea a la izquierda.',
   'settings.hyphens': 'Partir palabras',
   'wake.title': "Mantener la pantalla encendida",
   'wake.on': "Pantalla siempre encendida",

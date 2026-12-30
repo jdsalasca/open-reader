@@ -49,6 +49,16 @@ describe('bookStyles', () => {
     const css = bookStyles({ ...DEFAULT_SETTINGS, fontSize: 130, justify: false }, 'paper')
     expect(css).toContain('font-size: 130%')
     expect(css).toContain('text-align: start')
+    expect(css).not.toContain('.or-justify')
+  })
+
+  it('leaves justification to the smart per-block classes', () => {
+    const css = bookStyles(DEFAULT_SETTINGS, 'paper')
+    expect(css).toContain('.or-justify')
+    expect(css).toContain('.or-ragged')
+    expect(css).not.toMatch(/p, li, blockquote[^}]*text-align: justify/)
+    const fixed = bookStyles(DEFAULT_SETTINGS, 'paper', true)
+    expect(fixed).not.toContain('.or-justify')
   })
 
   it('adds breathing room for vertical scroll but not for pages', () => {

@@ -127,6 +127,8 @@ export const en: Record<MessageKey, string> = {
   'settings.lineHeight': 'Line height',
   'settings.column': 'Column width',
   'settings.justify': 'Justify text',
+  'settings.justifyHint':
+    'Justified only while word spacing stays even; otherwise the paragraph falls back to left alignment.',
   'settings.hyphens': 'Hyphenate',
   'wake.title': "Keep the screen on",
   'wake.on': "Screen stays on",
