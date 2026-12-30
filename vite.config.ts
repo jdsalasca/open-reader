@@ -22,7 +22,11 @@ export default defineConfig({
   build: { target: 'es2022' },
   server: {
     port: 5177,
+    proxy: { '/api': 'http://127.0.0.1:3000' },
     watch: { ignored: ['**/src-tauri/**', '**/dist/**', '**/public/pdfjs/**'] },
+  },
+  preview: {
+    proxy: { '/api': 'http://127.0.0.1:3000' },
   },
   test: {
     environment: 'jsdom',

@@ -232,6 +232,13 @@ kbd {
   font-size: 0.9rem;
 }
 
+.notice--ok {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+  border-left-width: 3px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-2));
+  color: var(--ink);
+}
+
 .toast {
   position: fixed;
   left: 50%;

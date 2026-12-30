@@ -376,6 +376,71 @@
   }
 }
 
+/* --- shared shelf ------------------------------------------------------- */
+
+.shared {
+  margin-top: 38px;
+}
+
+.shared__lead {
+  max-width: 62ch;
+  margin: 0 0 14px;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.shared__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.shared__hint {
+  color: var(--ink-3);
+  font-family: var(--f-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.shared__progress {
+  height: 3px;
+  margin: 0 0 12px;
+  background: var(--rule-2);
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.2s linear;
+  }
+}
+
+.shared__empty {
+  margin: 4px 0 0;
+  padding: 20px;
+  border: 1px dashed var(--rule);
+  text-align: center;
+}
+
+.shared-card__size {
+  color: var(--ink-3);
+  font-family: var(--f-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+}
+
+.shared-card .card__action:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.shared .notice {
+  margin-bottom: 12px;
+}
+
 /* --- drop target -------------------------------------------------------- */
 
 .drop {

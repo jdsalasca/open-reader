@@ -14,6 +14,7 @@ import {
   saveSettings,
 } from './core/storage'
 import { forgetFile, rememberFile, reopenBook } from './core/handles'
+import { forgetLocalFile, saveLocalFile } from './core/localFiles'
 import { idbKeys } from './core/idb'
 import { downloadText } from './core/format'
 import { I18nProvider, resolveLocale, translate } from './i18n/index'
@@ -58,19 +59,31 @@ export default function App() {
     [settings.theme],
   )
 
-  const openFile = useCallback(async (file: File, handle?: FileSystemFileHandle) => {
-    setBusy(true)
-    setError(null)
-    try {
-      const id = await fileId(file)
-      if (handle) void rememberFile(id, handle)
-      setSession({ id, file })
-    } catch {
-      setError('shelf.error.read')
-    } finally {
-      setBusy(false)
-    }
-  }, [])
+  const openFile = useCallback(
+    async (file: File, handle?: FileSystemFileHandle, keepCopy = false) => {
+      setBusy(true)
+      setError(null)
+      try {
+        const id = await fileId(file)
+        if (handle) void rememberFile(id, handle)
+        // Shared downloads keep the file itself, so the server shelf can rotate.
+        if (keepCopy) await saveLocalFile(id, file)
+        setSession({ id, file })
+      } catch {
+        setError('shelf.error.read')
+      } finally {
+        setBusy(false)
+      }
+    },
+    [],
+  )
+
+  const openShared = useCallback(
+    (file: File) => {
+      void openFile(file, undefined, true)
+    },
+    [openFile],
+  )
 
   /** One click on a shelf card: reopen the saved file, no picker. */
   const openRecent = useCallback(
@@ -113,14 +126,17 @@ export default function App() {
   const forget = useCallback((id: string) => {
     removeFromLibrary(id)
     void forgetFile(id)
+    void forgetLocalFile(id)
     setLibrary(listLibrary())
   }, [])
 
-  // vaciar la estantería, no el equipo: los libros y sus notas siguen guardados
+  // vaciar la estantería, no el equipo: las notas siguen guardadas; la copia
+  // local de un libro compartido sí se va con la tarjeta
   const forgetAll = useCallback(() => {
     for (const entry of listLibrary()) {
       removeFromLibrary(entry.id)
       void forgetFile(entry.id)
+      void forgetLocalFile(entry.id)
     }
     setLibrary(listLibrary())
   }, [])
@@ -156,6 +172,7 @@ export default function App() {
               error={error ? t(error) : null}
               onDismissError={() => setError(null)}
               onOpen={openFile}
+              onOpenShared={openShared}
               onOpenRecent={openRecent}
               onExportAll={exportAll}
               onImport={importAll}

@@ -72,9 +72,34 @@ La CSP permite `static.cloudflareinsights.com` en `script-src` porque Cloudflare
 inyecta su beacon en el HTML proxificado; `connect-src` sigue en `'self'`, así
 que la app no puede enviar nada afuera.
 
+## Estantería compartida (API)
+
+El servidor guarda hasta 10 libros subidos (máx. 20 MB cada uno) con
+`server/server.mjs`, un servicio Node sin dependencias que corre en un
+contenedor `node:22-alpine` llamado `open-reader-api`:
+
+- Red Docker `open-reader-net` compartida con el contenedor `open-reader` (nginx).
+  nginx resuelve `open-reader-api` con el DNS interno (`resolver 127.0.0.11`) y
+  hace de proxy de `/api/` (ver `deploy/nginx.conf`).
+- Datos en `~/sitios/open-reader/shared` (`files/` + `index.json`), montados en
+  `/data`; código en `~/sitios/open-reader/api/server.mjs` (solo lectura).
+- El archivo se valida por bytes mágicos (PDF `%PDF-`, EPUB/CBZ/FBZ zip, MOBI
+  `BOOKMOBI`, FB2 XML `<FictionBook>`), se guarda con nombre hash y se sirve
+  como `application/octet-stream` con `Content-Disposition: attachment`,
+  `nosniff` y `Content-Security-Policy: default-src 'none'; sandbox`.
+- Límites: 20 MB por archivo, 10 libros (rota los más viejos), deduplica por
+  SHA-256 y limita a 10 subidas por minuto por IP.
+
+`scripts/deploy.sh` ya crea la red, levanta/actualiza `open-reader-api`, copia
+`deploy/nginx.conf`, recarga nginx y verifica sitio + `/api/books`.
+
 ## Actualizar
 
 ```bash
+# Todo (build, dist, nginx y API):
+bash scripts/deploy.sh
+
+# Solo estáticos (lo antiguo):
 npm run build
 scp -r dist atopnuc@192.168.1.100:/home/atopnuc/sitios/open-reader/
 ssh atopnuc@192.168.1.100 'chmod -R a+rX ~/sitios/open-reader/dist'

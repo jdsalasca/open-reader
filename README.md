@@ -34,6 +34,12 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
   la próxima vez basta pulsar la tarjeta de la estantería, sin volver a buscarlo.
   Cada libro recibe una portada propia y estable, generada a partir del título,
   y la portada ofrece **Continuar leyendo** con el último libro y su progreso.
+- **Estantería compartida.** Cualquiera puede dejar un libro en el servidor
+  (máx. 20 MB; se guardan los últimos 10) y cualquiera puede verlo y abrirlo.
+  Al abrirlo se descarga una copia que queda en tu dispositivo —aunque la
+  estantería del servidor rote— y tus notas siguen siendo locales. El servidor
+  solo acepta formatos de libro reales (comprueba los bytes mágicos) y sirve
+  los archivos como descarga, nunca como página.
 - **Tres idiomas.** Español, English y 简体中文, con detección automática del
   idioma del dispositivo. La tuerca de la portada cambia idioma y tema.
 - **Dos personalidades.** *Papel* (claro): textura de papel verjurado, cinta

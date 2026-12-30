@@ -1,4 +1,5 @@
 import { idbDel, idbGet, idbSet } from './idb'
+import { loadLocalFile } from './localFiles'
 
 /**
  * The File System Access API lets us remember the file a book came from, so a
@@ -50,11 +51,17 @@ export async function fileFromHandle(
   return null
 }
 
-/** Returns the book file saved for this id, asking for permission if needed. */
+/**
+ * Returns the book file saved for this id: the remembered handle when the
+ * browser has one, otherwise the local copy kept for shared downloads.
+ */
 export async function reopenBook(id: string): Promise<File | null> {
   const handle = await idbGet<FileSystemFileHandle>('handles', id).catch(() => undefined)
-  if (!handle) return null
-  return fileFromHandle(handle, true)
+  if (handle) {
+    const file = await fileFromHandle(handle, true)
+    if (file) return file
+  }
+  return loadLocalFile(id)
 }
 
 interface PickerWindow extends Window {

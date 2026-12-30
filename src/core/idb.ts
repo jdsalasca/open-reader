@@ -2,9 +2,9 @@
 // localStorage, which caps at ~5 MB per origin.
 
 const DB_NAME = 'open-reader'
-const DB_VERSION = 1
+const DB_VERSION = 2
 
-export type StoreName = 'books' | 'handles'
+export type StoreName = 'books' | 'handles' | 'files'
 
 let dbPromise: Promise<IDBDatabase> | null = null
 
@@ -16,6 +16,7 @@ function openDb(): Promise<IDBDatabase> {
       const db = request.result
       if (!db.objectStoreNames.contains('books')) db.createObjectStore('books')
       if (!db.objectStoreNames.contains('handles')) db.createObjectStore('handles')
+      if (!db.objectStoreNames.contains('files')) db.createObjectStore('files')
     }
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)

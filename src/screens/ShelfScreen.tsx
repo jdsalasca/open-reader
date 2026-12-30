@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ACCEPTED } from '../core/book'
+import { ACCEPTED, formatOf } from '../core/book'
 import { pickBookWithHandle, supportsHandles } from '../core/handles'
 import { DONATE_URL, REPO_URL } from '../core/links'
 import { APP_VERSION, BUILD_DATE } from '../core/version'
-import { relativeTime, percent } from '../core/format'
+import { bytes, relativeTime, percent } from '../core/format'
+import {
+  SharedError,
+  downloadSharedBook,
+  listSharedBooks,
+  uploadSharedBook,
+  type SharedBook,
+  type SharedList,
+} from '../core/shared'
 import { LOCALES, LOCALE_LABEL, useI18n } from '../i18n/index'
 import type { MessageKey } from '../i18n/es'
 import type { LibraryEntry, Settings } from '../core/types'
@@ -21,6 +29,7 @@ interface Props {
   error: string | null
   onDismissError: () => void
   onOpen: (file: File, handle?: FileSystemFileHandle) => void
+  onOpenShared: (file: File) => void
   onOpenRecent: (entry: LibraryEntry) => Promise<boolean>
   onExportAll: () => void
   onImport: (file: File) => void
@@ -38,6 +47,7 @@ export default function ShelfScreen({
   error,
   onDismissError,
   onOpen,
+  onOpenShared,
   onOpenRecent,
   onExportAll,
   onImport,
@@ -52,6 +62,82 @@ export default function ShelfScreen({
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
   const last = library[0]
+
+  // --- shared shelf (server API; hidden when there is no backend nearby) ----
+  const [shared, setShared] = useState<SharedList | null>(null)
+  const [opening, setOpening] = useState<string | null>(null)
+  const [uploading, setUploading] = useState<{ name: string; progress: number } | null>(null)
+  const [shareError, setShareError] = useState<MessageKey | null>(null)
+  const [shareOk, setShareOk] = useState(false)
+  const shareInput = useRef<HTMLInputElement | null>(null)
+
+  const refreshShared = useCallback(async () => {
+    try {
+      setShared(await listSharedBooks())
+    } catch {
+      setShared(null)
+    }
+  }, [])
+
+  useEffect(() => {
+    void refreshShared()
+  }, [refreshShared])
+
+  const shareFile = async (file: File) => {
+    setShareOk(false)
+    setShareError(null)
+    const maxBytes = shared?.maxBytes ?? 20 * 1024 * 1024
+    if (formatOf(file.name) === 'LIBRO' || file.size === 0) {
+      setShareError('shared.badType')
+      return
+    }
+    if (file.size > maxBytes) {
+      setShareError('shared.tooBig')
+      return
+    }
+    setUploading({ name: file.name, progress: 0 })
+    try {
+      await uploadSharedBook(file, (progress) =>
+        setUploading((current) => (current ? { ...current, progress } : current)),
+      )
+      setShareOk(true)
+      await refreshShared()
+    } catch (error) {
+      const code = error instanceof SharedError ? error.code : 'server'
+      setShareError(
+        code === 'too_big'
+          ? 'shared.tooBig'
+          : code === 'bad_type'
+            ? 'shared.badType'
+            : code === 'rate_limited'
+              ? 'shared.tooMany'
+              : 'shared.uploadFail',
+      )
+    } finally {
+      setUploading(null)
+    }
+  }
+
+  const openShared = async (book: SharedBook) => {
+    if (opening) return
+    setOpening(book.id)
+    setShareError(null)
+    setShareOk(false)
+    try {
+      const file = await downloadSharedBook(book)
+      onOpenShared(file)
+    } catch (error) {
+      const code = error instanceof SharedError ? error.code : 'server'
+      if (code === 'not_found') {
+        setShareError('shared.gone')
+        void refreshShared()
+      } else {
+        setShareError('shared.openFail')
+      }
+    } finally {
+      setOpening(null)
+    }
+  }
 
   const choose = useCallback(async () => {
     if (supportsHandles()) {
@@ -336,6 +422,104 @@ export default function ShelfScreen({
             </ul>
           )}
         </section>
+
+        {shared && (
+          <section className="shared" aria-labelledby="shared-title">
+            <div className="section-head">
+              <h2 id="shared-title">{t('shared.title')}</h2>
+              <span className="section-head__rule" />
+              <span className="section-head__count">
+                {t('shared.count', { n: shared.books.length, max: shared.maxItems })}
+              </span>
+            </div>
+            <p className="shared__lead">{t('shared.lead')}</p>
+            <div className="shared__bar">
+              <button
+                className="btn btn--ghost"
+                type="button"
+                onClick={() => shareInput.current?.click()}
+                disabled={Boolean(uploading)}
+              >
+                <Icon name="upload" size={15} />{' '}
+                {uploading
+                  ? t('shared.uploading', {
+                      name:
+                        uploading.name.length > 24
+                          ? `${uploading.name.slice(0, 22)}…`
+                          : uploading.name,
+                    })
+                  : t('shared.share')}
+              </button>
+              <span className="shared__hint">{t('shared.shareHint')}</span>
+              <input
+                ref={shareInput}
+                type="file"
+                accept={ACCEPTED}
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0]
+                  if (file) void shareFile(file)
+                  event.target.value = ''
+                }}
+              />
+            </div>
+            {uploading && (
+              <div className="shared__progress" aria-hidden="true">
+                <span style={{ width: `${Math.round(uploading.progress * 100)}%` }} />
+              </div>
+            )}
+            {shareError && (
+              <div className="notice" role="alert">
+                <span>{t(shareError)}</span>
+                <button
+                  className="icon-btn"
+                  type="button"
+                  onClick={() => setShareError(null)}
+                  title={t('pop.close')}
+                >
+                  <Icon name="x" size={16} />
+                </button>
+              </div>
+            )}
+            {shareOk && (
+              <div className="notice notice--ok" role="status">
+                <span>{t('shared.uploaded')}</span>
+              </div>
+            )}
+            {shared.books.length === 0 ? (
+              <p className="empty shared__empty">{t('shared.empty')}</p>
+            ) : (
+              <ul className="cards shared__cards">
+                {shared.books.map((book) => (
+                  <li key={book.id} className="card shared-card">
+                    <div className="card__body">
+                      <BookCover title={book.title} author="" />
+                      <div className="card__info">
+                        <div className="card__top">
+                          <span className="card__format">{book.format}</span>
+                          <span className="shared-card__size">{bytes(book.size)}</span>
+                        </div>
+                        <h3 className="card__title">{book.title}</h3>
+                        <p className="card__author">
+                          {relativeTime(Date.parse(book.uploadedAt), locale)}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      className="card__action"
+                      type="button"
+                      onClick={() => void openShared(book)}
+                      disabled={opening === book.id}
+                    >
+                      {opening === book.id ? t('shared.opening') : t('shared.open')}
+                      <Icon name={opening === book.id ? 'refresh' : 'download'} size={14} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
         <footer className="shelf__foot">
           <div className="shelf__foot-row">
