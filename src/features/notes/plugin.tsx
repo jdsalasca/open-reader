@@ -112,7 +112,7 @@ function NotesAction() {
 
   return (
     <button
-      className={`icon-btn${panel.open && panel.tab === NOTES_TAB ? ' is-active' : ''}`}
+      className={`icon-btn topbar__action--notes${panel.open && panel.tab === NOTES_TAB ? ' is-active' : ''}`}
       type="button"
       onClick={() => openPanel(NOTES_TAB)}
       title={t('reader.notes')}

@@ -60,7 +60,7 @@ src/
   ui/                   Segmented, Slider, Toggle, Dialog
   components/           Icons, ErrorBoundary, InstallButton
   styles/               SCSS con tokens; dos personalidades
-  vendor/foliate/       motor con 3 parches (ver README)
+  vendor/foliate/       motor con 4 parches (ver README)
 ```
 
 **Regla de dependencias:** `features` y `screens` pueden importar de `viewer`,

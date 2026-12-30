@@ -594,8 +594,11 @@ export class Paginator extends HTMLElement {
         }, 700)
         this.addEventListener('load', ({ detail: { doc } }) => {
             let isPointerSelecting = false
-            doc.addEventListener('pointerdown', () => isPointerSelecting = true)
+            // open-reader patch: auto page-turning while dragging a selection
+            // only makes sense with a mouse. On touch it stole pages mid-gesture.
+            doc.addEventListener('pointerdown', e => isPointerSelecting = e.pointerType === 'mouse')
             doc.addEventListener('pointerup', () => isPointerSelecting = false)
+            doc.addEventListener('pointercancel', () => isPointerSelecting = false)
             let isKeyboardSelecting = false
             doc.addEventListener('keydown', () => isKeyboardSelecting = true)
             doc.addEventListener('keyup', () => isKeyboardSelecting = false)
@@ -820,17 +823,40 @@ export class Paginator extends HTMLElement {
             })
         })
     }
+    // open-reader patch: helper shared by the touch handlers below.
+    #hasSelection(doc) {
+        const sel = doc?.getSelection?.()
+        return Boolean(sel && sel.rangeCount > 0 && !sel.isCollapsed && sel.toString().trim())
+    }
     #onTouchStart(e) {
+        const current = e?.currentTarget
+        const doc = current?.getSelection ? current : current?.ownerDocument ?? null
+        // Touching a page that already has selected text (dragging a handle)
+        // must never start a swipe.
+        if (this.#hasSelection(doc)) {
+            this.#touchState = null
+            return
+        }
         const touch = e.changedTouches[0]
         this.#touchState = {
             x: touch?.screenX, y: touch?.screenY,
             t: e.timeStamp,
-            vx: 0, xy: 0,
+            vx: 0, vy: 0,
+            doc, selecting: false,
         }
     }
     #onTouchMove(e) {
         const state = this.#touchState
-        if (state.pinched) return
+        if (!state) return
+        const current = e?.currentTarget
+        const doc = state.doc ?? (current?.getSelection ? current : current?.ownerDocument ?? null)
+        // Long-press then drag is how Android extends a text selection. Let the
+        // browser own that gesture instead of scrolling pages under the finger.
+        if (this.#hasSelection(doc)) {
+            state.selecting = true
+            return
+        }
+        if (state.selecting || state.pinched) return
         state.pinched = globalThis.visualViewport.scale > 1
         if (this.scrolled || state.pinched) return
         if (e.touches.length > 1) {
@@ -851,15 +877,18 @@ export class Paginator extends HTMLElement {
         this.scrollBy(dx, dy)
     }
     #onTouchEnd() {
+        const state = this.#touchState
         this.#touchScrolled = false
-        if (this.scrolled) return
+        if (!state) return
+        this.#touchState = null
+        if (state.selecting || this.#hasSelection(state.doc) || this.scrolled) return
 
         // XXX: Firefox seems to report scale as 1... sometimes...?
         // at this point I'm basically throwing `requestAnimationFrame` at
         // anything that doesn't work
         requestAnimationFrame(() => {
             if (globalThis.visualViewport.scale === 1)
-                this.snap(this.#touchState.vx, this.#touchState.vy)
+                this.snap(state.vx, state.vy)
         })
     }
     // allows one to process rects as if they were LTR and horizontal

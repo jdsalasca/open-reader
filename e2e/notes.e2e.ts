@@ -319,7 +319,7 @@ test.describe('dos páginas y animación', () => {
     expect(fits).toBe(true)
 
     await page.getByRole('tab', { name: 'Ajustes' }).click()
-    await page.getByRole('button', { name: 'Scroll', exact: true }).click()
+    await page.getByRole('button', { name: 'Vertical', exact: true }).click()
     await expect(page.locator('.stage__folio')).toHaveCount(0)
     await page.getByRole('button', { name: 'Páginas', exact: true }).click()
     await expect(page.locator('.stage__folio')).toBeVisible()

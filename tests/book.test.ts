@@ -37,7 +37,8 @@ describe('bookStyles', () => {
   it('paints the reading surface with the active theme', () => {
     const light = bookStyles(DEFAULT_SETTINGS, 'paper')
     const dark = bookStyles(DEFAULT_SETTINGS, 'industrial')
-    expect(light).toContain('#fbf5e7')
+    expect(light).toContain('#fffcf4')
+    expect(light).toContain('#372a20')
     expect(dark).toContain('#221e2a')
     expect(dark).toContain('#e8dfd0')
     expect(light).toContain('--overlayer-highlight-blend-mode: multiply')
@@ -48,5 +49,10 @@ describe('bookStyles', () => {
     const css = bookStyles({ ...DEFAULT_SETTINGS, fontSize: 130, justify: false }, 'paper')
     expect(css).toContain('font-size: 130%')
     expect(css).toContain('text-align: start')
+  })
+
+  it('adds breathing room for vertical scroll but not for pages', () => {
+    expect(bookStyles({ ...DEFAULT_SETTINGS, flow: 'scrolled' }, 'paper')).toContain('padding-block')
+    expect(bookStyles({ ...DEFAULT_SETTINGS, flow: 'paginated' }, 'paper')).not.toContain('padding-block')
   })
 })

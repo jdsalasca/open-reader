@@ -16,7 +16,7 @@ function WakeAction() {
 
   return (
     <button
-      className={`icon-btn${settings.keepAwake ? ' is-active' : ''}`}
+      className={`icon-btn topbar__action--wake${settings.keepAwake ? ' is-active' : ''}`}
       type="button"
       aria-pressed={settings.keepAwake}
       onClick={() => {

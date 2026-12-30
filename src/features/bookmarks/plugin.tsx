@@ -73,7 +73,7 @@ function BookmarkAction() {
 
   return (
     <button
-      className={`icon-btn${bookmarkAt(store) ? ' is-active' : ''}`}
+      className={`icon-btn topbar__action--bookmark${bookmarkAt(store) ? ' is-active' : ''}`}
       type="button"
       onClick={() => toggleBookmark(store)}
       title={t('reader.bookmark')}

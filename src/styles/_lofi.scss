@@ -138,7 +138,7 @@ kbd {
 }
 
 .hero__book--a {
-  background-color: #a65f4e;
+  background-color: #b05a45;
 }
 
 .hero__book--b {
@@ -146,7 +146,7 @@ kbd {
 }
 
 .hero__book--c {
-  background-color: #5f7a6a;
+  background-color: #b98a4e;
 }
 
 .hero__resume {
@@ -443,7 +443,7 @@ kbd {
   gap: 7px;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 720px), (max-height: 480px) {
   /* The topbar's panel button is enough on phones; no edge tab over the page. */
   .rail__handle {
     display: none;
@@ -607,4 +607,177 @@ kbd {
   border: 0;
   font-family: var(--f-ui);
   font-size: 0.95rem;
+}
+
+/* --- phone reading: full-bleed page with chrome that slides away ---------- */
+
+.reader__edge-progress {
+  display: none;
+}
+
+@media (max-width: 720px), (max-height: 480px) {
+  .reader.is-compact {
+    display: block;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+
+    .reader__body {
+      height: 100%;
+    }
+
+    .topbar,
+    .statusbar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: color-mix(in srgb, var(--bg-2) 90%, transparent);
+      transition:
+        transform 0.26s var(--ease),
+        opacity 0.2s var(--ease),
+        visibility 0.26s;
+    }
+
+    .topbar {
+      top: 0;
+      height: var(--topbar-h);
+      gap: 2px;
+      padding: 0 4px 0 2px;
+      box-shadow: 0 16px 34px -28px rgba(0, 0, 0, 0.55);
+    }
+
+    .statusbar {
+      bottom: 0;
+      height: var(--status-h);
+      gap: 4px;
+      padding: 0 6px;
+      box-shadow: 0 -16px 34px -28px rgba(0, 0, 0, 0.5);
+
+      .icon-btn {
+        width: 36px;
+        height: 36px;
+      }
+
+      .progress {
+        height: 32px;
+      }
+
+      .statusbar__readout {
+        max-width: none;
+      }
+
+      .statusbar__readout .statusbar__sep,
+      .statusbar__readout span:last-child {
+        display: none;
+      }
+    }
+
+    .topbar__left {
+      flex: 1 1 auto;
+      gap: 2px;
+    }
+
+    .topbar__id {
+      min-width: 0;
+    }
+
+    .topbar__meta,
+    .topbar__chapter {
+      display: none;
+    }
+
+    .topbar__actions {
+      gap: 0;
+    }
+
+    .topbar .icon-btn,
+    .more > .icon-btn {
+      width: 38px;
+      height: 38px;
+    }
+
+    .topbar__help,
+    .topbar__fullscreen,
+    .topbar__action--notes,
+    .topbar__action--wake {
+      display: none;
+    }
+
+    .more {
+      margin-left: 0;
+    }
+
+    .stage {
+      padding: 0;
+      background-color: var(--sheet);
+      background-image: none;
+    }
+
+    .stage__sheet {
+      border: 0;
+      border-radius: 0;
+      background: var(--sheet);
+      box-shadow: none;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    .stage__folio {
+      display: none;
+    }
+
+    .rail {
+      top: var(--topbar-h);
+      bottom: var(--status-h);
+      z-index: 30;
+      animation: rail-in 0.24s var(--ease);
+    }
+
+    .selbar {
+      transition: top 0.2s var(--ease);
+    }
+
+    &.is-chrome-hidden {
+      .topbar {
+        transform: translateY(-102%);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .statusbar {
+        transform: translateY(102%);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .reader__edge-progress {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 6;
+        display: block;
+        height: 2px;
+        border-radius: 0 2px 2px 0;
+        background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 25%, transparent));
+        opacity: 0.5;
+        pointer-events: none;
+      }
+
+      .selbar {
+        top: calc(8px + env(safe-area-inset-top, 0px));
+      }
+    }
+  }
+}
+
+@keyframes rail-in {
+  from {
+    transform: translateX(-100%);
+    opacity: 0.4;
+  }
 }

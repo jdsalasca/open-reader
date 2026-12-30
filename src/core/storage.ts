@@ -1,6 +1,7 @@
 import { uid } from './format'
 import { idbGet, idbSet } from './idb'
 import { HIGHLIGHT_COLORS, STICKY_COLORS, STYLE_KEYS } from './reading'
+import { isCompactViewport } from './viewport'
 import type {
   Annotation,
   BookMeta,
@@ -35,7 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   keepAwake: false,
   spread: 'single',
   pageTurn: true,
-  version: 3,
+  version: 4,
 }
 
 export const EMPTY_PROGRESS = { cfi: '', fraction: 0, chapter: '' }
@@ -167,11 +168,13 @@ export function loadSettings(): Settings {
   }
   if ((saved?.version ?? 1) < 3) {
     // On phones the 16px default felt tiny: bump the untouched default once.
-    const phone =
-      typeof globalThis.matchMedia === 'function' &&
-      globalThis.matchMedia('(max-width: 640px)').matches
-    if (phone && merged.fontSize === 100) merged.fontSize = 115
+    if (isCompactViewport() && merged.fontSize === 100) merged.fontSize = 115
     merged.version = 3
+  }
+  if ((saved?.version ?? 1) < 4) {
+    // Phones read better as a continuous vertical scroll; pages stay one tap away.
+    if (isCompactViewport() && merged.flow === 'paginated') merged.flow = 'scrolled'
+    merged.version = 4
   }
   return merged
 }

@@ -8,15 +8,25 @@
   .shelf,
   .stage {
     background-image:
-      radial-gradient(70% 55% at 12% 8%, var(--glow-a), transparent 70%),
-      radial-gradient(60% 50% at 92% 18%, var(--glow-b), transparent 70%),
-      radial-gradient(80% 60% at 50% 105%, var(--glow-c), transparent 70%),
-      linear-gradient(180deg, var(--bg-2), var(--bg));
+      radial-gradient(58% 46% at 8% 6%, var(--glow-a), transparent 72%),
+      radial-gradient(52% 44% at 95% 12%, var(--glow-b), transparent 70%),
+      radial-gradient(58% 48% at 82% 92%, var(--glow-c), transparent 72%),
+      radial-gradient(46% 38% at 16% 88%, var(--glow-d), transparent 70%),
+      linear-gradient(165deg, var(--bg-2), var(--bg) 52%, var(--bg-3));
     background-size: auto;
   }
 
   .hero__title {
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+
+  .stage__sheet {
+    border-color: color-mix(in srgb, var(--rule) 82%, transparent);
+    background: linear-gradient(180deg, #fffdf8, var(--sheet) 30%);
+    box-shadow:
+      0 30px 60px -34px rgba(122, 64, 34, 0.42),
+      0 10px 24px -18px rgba(160, 94, 54, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
   }
 
   .drop::after {
@@ -41,7 +51,7 @@
     z-index: 2;
     width: 26px;
     pointer-events: none;
-    background: linear-gradient(90deg, rgba(120, 95, 70, 0.09), rgba(120, 95, 70, 0));
+    background: linear-gradient(90deg, rgba(150, 92, 52, 0.1), rgba(150, 92, 52, 0));
   }
 }
 
@@ -59,6 +69,7 @@
       radial-gradient(70% 55% at 12% 8%, var(--glow-a), transparent 70%),
       radial-gradient(60% 50% at 92% 18%, var(--glow-b), transparent 70%),
       radial-gradient(80% 60% at 50% 105%, var(--glow-c), transparent 70%),
+      radial-gradient(44% 36% at 86% 88%, var(--glow-d), transparent 70%),
       linear-gradient(180deg, var(--bg), var(--bg-3));
     background-size: auto;
   }

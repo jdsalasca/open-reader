@@ -52,15 +52,20 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
   y deriva título, autor y nombre de descarga.
 - **Tres idiomas.** Español, English y 简体中文, con detección automática del
   idioma del dispositivo. La tuerca de la portada cambia idioma y tema.
-- **Bien en el celular.** En pantallas de teléfono el texto arranca más
-  grande (115 %) y la columna usa mejor el ancho; la barra de selección tiene
-  botones más cómodos y el menú ⋮ trae A− / A+ para cambiar el tamaño sin
-  abrir Ajustes. En móvil se ocultan los atajos de teclado y la pantalla
-  completa, que no aplican ahí.
-- **Dos personalidades lofi.** *Papel* (claro): crema cálido con brillos
-  pastel, esquinas redondas, cinta washi y sombras suaves. *Noche* (oscura):
-  ciruela profundo con lucecitas y brillos tenues, acento durazno y la página
-  también oscura.
+- **Pensado para el celular.** En pantallas de teléfono el libro abre en
+  **lectura vertical continua** a pantalla completa, con texto más grande
+  (115 %) y márgenes justos; en Ajustes → Disposición se cambia a **Páginas**
+  (hoja a hoja, tipo Kindle: toque a la izquierda/derecha pasa página y al
+  centro muestra los controles). La barra superior e inferior se esconden
+  solas y vuelven con un toque; el menú ⋮ trae **A− / A+** para el tamaño de
+  letra, y la barra de selección usa botones grandes para subrayar cómodo.
+  Arrastrar para seleccionar texto ya no pasa páginas por accidente.
+- **Dos personalidades lofi.** *Papel* (claro): crema cálido con un amanecer
+  de brillos durazno, cielo y lila, hoja casi blanca, tinta espresso y acento
+  terracota vivo; esquinas redondas, cinta washi y sombras suaves. *Noche*
+  (oscura): ciruela profundo con lucecitas y brillos tenues, acento durazno y
+  la página también oscura. Las portadas usan terracota, azul empolvado,
+  miel, malva, ciruela y violeta (sin verdes industriales).
 
 ## Empezar
 
@@ -229,8 +234,8 @@ anotaciones, ajustes— y no se conocen entre sí.
 
 ### Parches sobre foliate-js
 
-El motor se copia tal cual en `src/vendor/foliate/` salvo tres cambios, marcados
-con `patch (open-reader)`:
+El motor se copia tal cual en `src/vendor/foliate/` salvo cuatro cambios,
+marcados con `patch (open-reader)`:
 
 1. `fixed-layout.js` expone `index` y `overlayer` en `getContents()` y crea la
    capa de anotaciones dentro de la página. Sin esto no se puede resaltar un PDF.
@@ -239,6 +244,10 @@ con `patch (open-reader)`:
    sistema de coordenadas. También sirve el visor como página única.
 3. `pdf.js` resuelve sus recursos (`worker`, `cmaps`, `standard_fonts`) desde
    `public/pdfjs/`, que `scripts/copy-pdfjs-assets.mjs` rellena al instalar.
+4. `paginator.js` ignora el gesto de pasar página mientras hay texto
+   seleccionado o se está arrastrando una selección táctil, y no auto-pasa
+   páginas al seleccionar con el dedo (solo con ratón). Sin esto, subrayar en
+   el celular devolvía varias páginas.
 
 ## Límites conocidos
 

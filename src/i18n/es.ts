@@ -106,7 +106,7 @@ export const es = {
   'settings.layout': 'Disposición',
   'settings.zoom': 'Zoom',
   'settings.pages': 'Páginas',
-  'settings.scroll': 'Scroll',
+  'settings.scroll': 'Vertical',
   'settings.fitPage': 'Página',
   'settings.fitWidth': 'Ancho',
   'settings.spread': 'Páginas a la vista',

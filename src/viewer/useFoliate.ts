@@ -37,6 +37,8 @@ export interface Rect {
   height: number
 }
 
+export type TapZone = 'left' | 'center' | 'right'
+
 export interface FoliateHandlers {
   onBook: (info: BookInfo) => void
   onLocation: (location: LocationInfo) => void
@@ -45,6 +47,10 @@ export interface FoliateHandlers {
   onError: (error: unknown) => void
   onReady: () => void
   onKeyDown: (event: KeyboardEvent) => void
+  /** Short tap on the page, for mobile tap zones and the chrome toggle. */
+  onTap?: (zone: TapZone) => void
+  /** The reader started scrolling/swiping; mobile chrome hides itself. */
+  onInteract?: () => void
 }
 
 export interface FoliateOptions extends FoliateHandlers {
@@ -294,7 +300,44 @@ export function useFoliate(options: FoliateOptions) {
 
     const onLoad = (event: Event) => {
       const { doc, index } = (event as CustomEvent).detail as { doc: Document; index: number }
-      doc.addEventListener('pointerdown', () => handlers.current.onSelection(null))
+      let press: { x: number; y: number; t: number } | null = null
+      doc.addEventListener('pointerdown', (event) => {
+        handlers.current.onSelection(null)
+        press = { x: event.clientX, y: event.clientY, t: performance.now() }
+      })
+      doc.addEventListener('pointercancel', () => {
+        press = null
+      })
+      doc.addEventListener('click', (event) => {
+        const start = press
+        press = null
+        if (!start || event.defaultPrevented) return
+        if (performance.now() - start.t > 500) return
+        if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 12) return
+        const target = event.target as Element | null
+        if (
+          target?.closest?.(
+            'a, button, input, textarea, select, summary, label, [role="button"], [contenteditable="true"]',
+          )
+        ) {
+          return
+        }
+        const current = doc.getSelection()
+        if (current && !current.isCollapsed && current.toString().trim()) return
+        const frame = doc.defaultView?.frameElement?.getBoundingClientRect()
+        if (!frame || frame.width <= 0) return
+        const viewport = window.innerWidth || document.documentElement.clientWidth
+        const relative = (frame.left + event.clientX) / Math.max(1, viewport)
+        const zone: TapZone = relative < 0.28 ? 'left' : relative > 0.72 ? 'right' : 'center'
+        // Let the annotation / selection handlers settle before acting on a tap.
+        window.setTimeout(() => {
+          const selection = doc.getSelection()
+          if (selection && !selection.isCollapsed && selection.toString().trim()) return
+          handlers.current.onTap?.(zone)
+        }, 40)
+      })
+      doc.addEventListener('touchmove', () => handlers.current.onInteract?.(), { passive: true })
+      doc.addEventListener('wheel', () => handlers.current.onInteract?.(), { passive: true })
       doc.addEventListener('pointerup', () => setTimeout(() => readSelection(doc, index), 10))
       doc.addEventListener('keyup', () => setTimeout(() => readSelection(doc, index), 10))
       // La selección es la del navegador (con sus asas, que funcionan muy bien).

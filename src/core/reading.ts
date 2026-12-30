@@ -37,11 +37,11 @@ const READING_THEME: Record<
   { paper: string; ink: string; accent: string; blend: string; opacity: string }
 > = {
   paper: {
-    paper: '#fbf5e7',
-    ink: '#4a3f34',
-    accent: '#a55235',
+    paper: '#fffcf4',
+    ink: '#372a20',
+    accent: '#b84a24',
     blend: 'multiply',
-    opacity: '0.32',
+    opacity: '0.34',
   },
   industrial: {
     paper: '#221e2a',
@@ -102,5 +102,10 @@ export function bookStyles(
     img, svg, video { max-width: 100% !important; height: auto !important; }
     ::selection { background: ${t.accent}44; }
     h1, h2, h3, h4 { color: ${t.ink}; }
+    ${
+      !fixedLayout && settings.flow === 'scrolled'
+        ? 'body { padding-block: 18px 56px !important; }'
+        : ''
+    }
   `
 }

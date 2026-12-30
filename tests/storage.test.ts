@@ -14,6 +14,7 @@ import {
   touchLibrary,
 } from '../src/core/storage'
 import { idbKeys, resetIdb } from '../src/core/idb'
+import { COMPACT_QUERY } from '../src/core/viewport'
 import type { BookRecord } from '../src/core/types'
 
 const meta: BookRecord['meta'] = {
@@ -54,33 +55,51 @@ describe('settings', () => {
     }
   })
 
-  it('bumps the untouched default font size once on phone screens', () => {
+  it('migrates phone defaults once: larger type and vertical scroll', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: String(query).includes('max-width: 640px'),
+      matches: query === COMPACT_QUERY,
       media: query,
     }))
     try {
       localStorage.setItem(
         'openreader.v1.settings',
-        JSON.stringify({ ...DEFAULT_SETTINGS, version: 2, fontSize: 100 }),
+        JSON.stringify({ ...DEFAULT_SETTINGS, version: 2, fontSize: 100, flow: 'paginated' }),
       )
       const migrated = loadSettings()
       expect(migrated.fontSize).toBe(115)
-      expect(migrated.version).toBe(3)
+      expect(migrated.flow).toBe('scrolled')
+      expect(migrated.version).toBe(4)
 
       // A size the reader already picked is respected.
       localStorage.setItem(
         'openreader.v1.settings',
-        JSON.stringify({ ...DEFAULT_SETTINGS, version: 2, fontSize: 132 }),
+        JSON.stringify({ ...DEFAULT_SETTINGS, version: 2, fontSize: 132, flow: 'paginated' }),
       )
-      expect(loadSettings().fontSize).toBe(132)
+      const custom = loadSettings()
+      expect(custom.fontSize).toBe(132)
+      expect(custom.flow).toBe('scrolled')
 
-      // Going back to 100 after the migration stays at 100.
+      // Choices saved after the migration stay untouched.
       localStorage.setItem(
         'openreader.v1.settings',
-        JSON.stringify({ ...DEFAULT_SETTINGS, version: 3, fontSize: 100 }),
+        JSON.stringify({ ...DEFAULT_SETTINGS, version: 4, fontSize: 100, flow: 'paginated' }),
       )
-      expect(loadSettings().fontSize).toBe(100)
+      const kept = loadSettings()
+      expect(kept.fontSize).toBe(100)
+      expect(kept.flow).toBe('paginated')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('keeps paginated flow by default on desktop', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    try {
+      localStorage.clear()
+      const settings = loadSettings()
+      expect(settings.flow).toBe('paginated')
+      expect(settings.fontSize).toBe(100)
+      expect(settings.version).toBe(4)
     } finally {
       vi.unstubAllGlobals()
     }

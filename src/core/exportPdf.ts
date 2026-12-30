@@ -410,11 +410,11 @@ const mix = (
   Math.round(a[2] + (b[2] - a[2]) * t),
 ]
 
-const PAPER: [number, number, number] = [251, 245, 231]
-const INK: [number, number, number] = [69, 58, 48]
+const PAPER: [number, number, number] = [255, 252, 244]
+const INK: [number, number, number] = [55, 42, 32]
 const SOFT = mix(INK, PAPER, 0.45)
 const FAINT = mix(INK, PAPER, 0.78)
-const ACCENT: [number, number, number] = [165, 82, 53]
+const ACCENT: [number, number, number] = [184, 74, 36]
 
 const PAGE_W = 419.53
 const PAGE_H = 595.28

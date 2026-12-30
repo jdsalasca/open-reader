@@ -104,7 +104,7 @@ export const zh: Record<MessageKey, string> = {
   'settings.layout': '版式',
   'settings.zoom': '缩放',
   'settings.pages': '翻页',
-  'settings.scroll': '滚动',
+  'settings.scroll': '竖向滚动',
   'settings.fitPage': '整页',
   'settings.fitWidth': '宽度',
   'settings.spread': '同时显示的页数',

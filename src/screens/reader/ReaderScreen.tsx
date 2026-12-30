@@ -5,6 +5,7 @@ import { highlightFrom } from '../../core/annotation'
 import { formatOf } from '../../core/book'
 import { percent } from '../../core/format'
 import { spreadSheetWidth } from '../../core/reading'
+import { COMPACT_QUERY, isCompactViewport } from '../../core/viewport'
 import { EMPTY_PROGRESS, loadBook, saveBook, touchLibrary } from '../../core/storage'
 import { keepScreenAwake } from '../../core/wakeLock'
 import type {
@@ -30,6 +31,19 @@ const EMPTY_SEARCH: SearchState = { query: '', progress: 0, running: false, resu
 
 /** Static list, so the registry is built once per module load. */
 const registry = createRegistry(plugins)
+
+/** Phone-sized viewport: immersive reading, vertical scroll and tap zones. */
+function useCompactLayout(): boolean {
+  const [compact, setCompact] = useState(() => isCompactViewport())
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const query = window.matchMedia(COMPACT_QUERY)
+    const onChange = () => setCompact(query.matches)
+    query.addEventListener?.('change', onChange)
+    return () => query.removeEventListener?.('change', onChange)
+  }, [])
+  return compact
+}
 
 interface Props {
   file: File
@@ -93,8 +107,22 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
   const [help, setHelp] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const [fullscreen, setFullscreen] = useState(false)
+  const compact = useCompactLayout()
+  const [chrome, setChrome] = useState(true)
+  const [chromeTick, setChromeTick] = useState(0)
   const handlerRef = useRef<(event: KeyboardEvent) => void>(() => undefined)
   const sheetRef = useRef<HTMLDivElement | null>(null)
+  const foliateRef = useRef<ReturnType<typeof useFoliate> | null>(null)
+  const activeRef = useRef(active)
+  activeRef.current = active
+  const selectionRef = useRef(selection)
+  selectionRef.current = selection
+  const panelRef = useRef(panel)
+  panelRef.current = panel
+  const compactRef = useRef(compact)
+  compactRef.current = compact
+  const chromeRef = useRef(chrome)
+  chromeRef.current = chrome
 
   const meta: BookMeta | null = info
     ? {
@@ -151,6 +179,15 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
     setTimeout(() => setToast((current) => (current === message ? null : current)), 2200)
   }, [])
 
+  const toggleChrome = useCallback(() => {
+    if (chromeRef.current) {
+      setChrome(false)
+    } else {
+      setChrome(true)
+      setChromeTick((tick) => tick + 1)
+    }
+  }, [])
+
   const foliate = useFoliate({
     file,
     initialCfi: stored?.progress.cfi ?? '',
@@ -164,11 +201,41 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
     },
     onSelection: (next) => {
       setSelection(next)
-      if (next) setActive(null)
+      if (next) {
+        setActive(null)
+        if (compactRef.current) setChrome(false)
+      }
     },
     onAnnotationClick: (id, rect) => {
       const annotation = annotations.find((item) => item.id === id)
-      if (annotation) setActive({ annotation, rect })
+      if (annotation) {
+        setActive({ annotation, rect })
+        if (compactRef.current) setChrome(false)
+      }
+    },
+    onTap: (zone) => {
+      if (!compactRef.current || selectionRef.current || activeRef.current || panelRef.current.open) {
+        return
+      }
+      const paged = Boolean(info?.fixedLayout) || settings.flow === 'paginated'
+      if (!paged) {
+        toggleChrome()
+        return
+      }
+      if (zone === 'left') {
+        if (chromeRef.current) setChrome(false)
+        foliateRef.current?.prev()
+        return
+      }
+      if (zone === 'right') {
+        if (chromeRef.current) setChrome(false)
+        foliateRef.current?.next()
+        return
+      }
+      toggleChrome()
+    },
+    onInteract: () => {
+      if (compactRef.current && chromeRef.current && !panelRef.current.open) setChrome(false)
     },
     onError: (cause) => {
       console.error(cause)
@@ -177,6 +244,20 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
     onReady: () => setReady(true),
     onKeyDown: (event) => handlerRef.current(event),
   })
+  foliateRef.current = foliate
+
+  // El chrome del celular se va solo; cualquier toque en la página lo devuelve.
+  useEffect(() => {
+    if (!compact || !chrome || panel.open || !ready) return
+    const timer = window.setTimeout(() => setChrome(false), 4500)
+    return () => window.clearTimeout(timer)
+  }, [compact, chrome, chromeTick, panel.open, ready])
+
+  useEffect(() => {
+    if (!panel.open || !compact) return
+    setChrome(true)
+    setChromeTick((tick) => tick + 1)
+  }, [panel.open, compact])
 
   useEffect(() => {
     if (!info) return
@@ -420,10 +501,27 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
   const bookmarked =
     Boolean(location?.cfi) &&
     annotations.some((item) => item.kind === 'bookmark' && item.cfi === location?.cfi)
+  const read = Math.max(0, Math.min(1, location?.fraction ?? 0))
 
   return (
     <ReaderProvider value={store}>
-      <div className={`reader${panel.open ? ' is-rail-open' : ''}`}>
+      <div
+        className={`reader${panel.open ? ' is-rail-open' : ''}${
+          compact ? ' is-compact' : ''
+        }${compact && !chrome ? ' is-chrome-hidden' : ''}`}
+        onPointerDownCapture={(event) => {
+          if (!compact || !chrome) return
+          const target = event.target as Element | null
+          if (target?.closest?.('.topbar, .statusbar, .rail')) {
+            setChromeTick((tick) => tick + 1)
+          }
+        }}
+      >
+        <span
+          className="reader__edge-progress"
+          style={{ width: `${Math.round(read * 100)}%` }}
+          aria-hidden="true"
+        />
         <TopBar file={file} onExit={onExit} onHelp={() => setHelp(true)} actions={registry.actions} />
 
         <div className="reader__body">

@@ -106,7 +106,7 @@ export const en: Record<MessageKey, string> = {
   'settings.layout': 'Layout',
   'settings.zoom': 'Zoom',
   'settings.pages': 'Pages',
-  'settings.scroll': 'Scroll',
+  'settings.scroll': 'Vertical',
   'settings.fitPage': 'Fit page',
   'settings.fitWidth': 'Fit width',
   'settings.spread': 'Pages in view',
