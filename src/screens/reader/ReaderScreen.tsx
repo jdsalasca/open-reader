@@ -179,14 +179,15 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
     setTimeout(() => setToast((current) => (current === message ? null : current)), 2200)
   }, [])
 
-  const toggleChrome = useCallback(() => {
-    if (chromeRef.current) {
-      setChrome(false)
-    } else {
-      setChrome(true)
-      setChromeTick((tick) => tick + 1)
-    }
+  const showChrome = useCallback(() => {
+    setChrome(true)
+    setChromeTick((tick) => tick + 1)
   }, [])
+
+  const toggleChrome = useCallback(() => {
+    if (chromeRef.current) setChrome(false)
+    else showChrome()
+  }, [showChrome])
 
   const foliate = useFoliate({
     file,
@@ -501,7 +502,12 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
   const bookmarked =
     Boolean(location?.cfi) &&
     annotations.some((item) => item.kind === 'bookmark' && item.cfi === location?.cfi)
-  const read = Math.max(0, Math.min(1, location?.fraction ?? 0))
+  const hudLabel =
+    location?.chapter ||
+    (info?.fixedLayout && location ? t('reader.page', { n: location.index + 1 }) : '') ||
+    info?.title ||
+    t('reader.nowhere')
+  const hudPct = percent(location?.fraction ?? 0)
 
   return (
     <ReaderProvider value={store}>
@@ -517,11 +523,18 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
           }
         }}
       >
-        <span
-          className="reader__edge-progress"
-          style={{ width: `${Math.round(read * 100)}%` }}
-          aria-hidden="true"
-        />
+        {compact && (
+          <button
+            className="reader__hud"
+            type="button"
+            title={t('reader.progress')}
+            onClick={showChrome}
+          >
+            <span className="reader__hud-chapter">{hudLabel}</span>
+            <span className="reader__hud-dot" aria-hidden="true" />
+            <span className="reader__hud-pct">{hudPct}</span>
+          </button>
+        )}
         <TopBar file={file} onExit={onExit} onHelp={() => setHelp(true)} actions={registry.actions} />
 
         <div className="reader__body">

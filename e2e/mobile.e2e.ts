@@ -47,22 +47,38 @@ test.describe('lectura en celular', () => {
     expect(Math.round(box!.width)).toBe(390)
     expect(Math.round(box!.x)).toBe(0)
 
-    // The chrome slides away on its own after a few seconds.
+    // The chrome slides away on its own after a few seconds; the position
+    // pill stays behind so the reader always knows where they are.
     await expect(reader).toHaveClass(/is-chrome-hidden/, { timeout: 7000 })
-
-    // Tapping the page brings the compact chrome back.
-    await page.evaluate(() => {
+    const hud = page.locator('.reader__hud')
+    await expect(hud).toBeVisible()
+    await expect(hud).toContainText('%')
+    const firstHud = await hud.innerText()
+    await page.evaluate(async () => {
       const view = document.querySelector('foliate-view') as unknown as {
-        renderer: { getContents: () => { doc: Document }[] }
+        goToFraction: (fraction: number) => Promise<void>
       }
-      const [{ doc }] = view.renderer.getContents()
-      const frame = doc.defaultView!.frameElement!.getBoundingClientRect()
-      const x = -frame.left + 195
-      const y = 420 - frame.top
-      doc.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y }))
-      doc.body.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y }))
+      await view.goToFraction(0.5)
     })
+    await expect.poll(async () => await hud.innerText()).not.toBe(firstHud)
+
+    const tapPage = () =>
+      page.evaluate(() => {
+        const view = document.querySelector('foliate-view') as unknown as {
+          renderer: { getContents: () => { doc: Document }[] }
+        }
+        const [{ doc }] = view.renderer.getContents()
+        const frame = doc.defaultView!.frameElement!.getBoundingClientRect()
+        const x = -frame.left + 8
+        const y = 420 - frame.top
+        doc.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y }))
+        doc.body.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y }))
+      })
+
+    // Tapping the page brings the compact chrome back; the pill steps aside.
+    await tapPage()
     await expect(reader).not.toHaveClass(/is-chrome-hidden/)
+    await expect(hud).toBeHidden()
 
     const titles = await page
       .locator('.topbar .icon-btn:visible, .more > .icon-btn:visible')
@@ -70,6 +86,13 @@ test.describe('lectura en celular', () => {
     expect(titles).toContain('Volver a la estantería')
     expect(titles).toContain('Panel lateral')
     expect(titles.some((title) => /Atajos|Pantalla completa|Mantener/.test(title ?? ''))).toBe(false)
+
+    // Hiding the chrome again brings the pill back; tapping the pill opens the menu.
+    await tapPage()
+    await expect(reader).toHaveClass(/is-chrome-hidden/)
+    await expect(hud).toBeVisible()
+    await hud.click()
+    await expect(reader).not.toHaveClass(/is-chrome-hidden/)
   })
 
   test('A+ agranda la letra y Ajustes permite volver a páginas', async ({ page }) => {

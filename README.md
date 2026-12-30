@@ -57,9 +57,12 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
   (115 %) y márgenes justos; en Ajustes → Disposición se cambia a **Páginas**
   (hoja a hoja, tipo Kindle: toque a la izquierda/derecha pasa página y al
   centro muestra los controles). La barra superior e inferior se esconden
-  solas y vuelven con un toque; el menú ⋮ trae **A− / A+** para el tamaño de
-  letra, y la barra de selección usa botones grandes para subrayar cómodo.
-  Arrastrar para seleccionar texto ya no pasa páginas por accidente.
+  solas y vuelven con un toque; mientras están ocultas queda abajo una
+  **pastilla discreta con el capítulo y el porcentaje** que se actualiza al
+  desplazarse y abre los controles al tocarla. El menú ⋮ trae **A− / A+** para
+  el tamaño de letra, y la barra de selección usa botones grandes para
+  subrayar cómodo. Arrastrar para seleccionar texto ya no pasa páginas por
+  accidente.
 - **Dos personalidades lofi.** *Papel* (claro): crema cálido con un amanecer
   de brillos durazno, cielo y lila, hoja casi blanca, tinta espresso y acento
   terracota vivo; esquinas redondas, cinta washi y sombras suaves. *Noche*
