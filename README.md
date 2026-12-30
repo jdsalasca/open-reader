@@ -79,6 +79,12 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
   (columna estrecha, letra muy grande, una palabra larga), ese párrafo pasa a
   alinearse a la izquierda; nunca verás huecos enormes entre palabras. Los
   bloques centrados, a la derecha o con saltos de línea del libro se respetan.
+- **App de escritorio (Windows).** `release/OpenReader.exe` es la misma app
+  empaquetada con Tauri: abre centrada y ajustada a la pantalla, la barra de
+  título sigue a Papel/Noche y al título del libro, oculta los botones que solo
+  tienen sentido en el navegador (Guardar offline y buscar actualización del
+  service worker), usa la estantería compartida del servidor y no arrastra
+  copias viejas de versiones anteriores.
 
 ## Empezar
 

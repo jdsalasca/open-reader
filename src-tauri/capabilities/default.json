@@ -3,5 +3,9 @@
   "identifier": "default",
   "description": "Ventana principal del lector",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-theme",
+    "core:window:allow-set-title"
+  ]
 }

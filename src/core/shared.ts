@@ -1,3 +1,5 @@
+import { isDesktop } from '../core/desktop'
+
 export interface SharedBook {
   id: string
   name: string
@@ -38,10 +40,18 @@ const codeOf = (status: number): SharedErrorCode => {
   return 'server'
 }
 
+const DESKTOP_API = 'https://open-reader.eridu.top'
+
+/** Absolute API URL inside the desktop app, where the site is not the origin. */
+export function apiUrl(path: string, desktop = isDesktop()): string {
+  if (!desktop || !path.startsWith('/')) return path
+  return `${DESKTOP_API}${path}`
+}
+
 export async function listSharedBooks(): Promise<SharedList> {
   let res: Response
   try {
-    res = await fetch('/api/books', { headers: { accept: 'application/json' } })
+    res = await fetch(apiUrl('/api/books'), { headers: { accept: 'application/json' } })
   } catch {
     throw new SharedError('network')
   }
@@ -58,7 +68,7 @@ export function uploadSharedBook(
 ): Promise<SharedBook> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', `/api/books?name=${encodeURIComponent(file.name)}`)
+    xhr.open('POST', apiUrl(`/api/books?name=${encodeURIComponent(file.name)}`))
     xhr.responseType = 'json'
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress?.(event.loaded / event.total)
@@ -78,7 +88,7 @@ export function uploadSharedBook(
 export async function downloadSharedBook(book: SharedBook): Promise<File> {
   let res: Response
   try {
-    res = await fetch(book.url)
+    res = await fetch(apiUrl(book.url))
   } catch {
     throw new SharedError('network')
   }

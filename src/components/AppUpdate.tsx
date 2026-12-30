@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Icon } from './Icons'
 import { APP_VERSION } from '../core/version'
+import { isDesktop } from '../core/desktop'
 import { useI18n } from '../i18n'
 
 /**
@@ -25,6 +26,15 @@ export default function AppUpdate() {
       /* sin service worker o sin permiso: recargar ya sirve */
     }
     window.location.reload()
+  }
+
+  if (isDesktop()) {
+    return (
+      <div className="app-update">
+        <p className="app-update__version">{t('settings.version', { v: APP_VERSION })}</p>
+        <p className="app-update__hint">{t('settings.desktopHint')}</p>
+      </div>
+    )
   }
 
   return (

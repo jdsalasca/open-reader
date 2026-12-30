@@ -129,6 +129,8 @@ export const es = {
   'settings.justify': 'Justificar texto',
   'settings.justifyHint':
     'Solo se justifica cuando los espacios entre palabras quedan parejos; si no, el párrafo se alinea a la izquierda.',
+  'settings.desktopHint':
+    'La app de escritorio se actualiza instalando una versión nueva; tus libros y notas siguen guardados aquí.',
   'settings.hyphens': 'Partir palabras',
   'wake.title': "Mantener la pantalla encendida",
   'wake.on': "Pantalla siempre encendida",

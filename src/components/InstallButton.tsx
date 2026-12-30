@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { isDesktop } from '../core/desktop'
 import { useI18n } from '../i18n/index'
 import { Icon } from './Icons'
 
@@ -33,7 +34,7 @@ export default function InstallButton({ compact = false }: { compact?: boolean }
     }
   }, [])
 
-  if (installed) return null
+  if (isDesktop() || installed) return null
 
   const install = async () => {
     if (!prompt) {

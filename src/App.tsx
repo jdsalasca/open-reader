@@ -17,6 +17,7 @@ import { forgetFile, rememberFile, reopenBook } from './core/handles'
 import { forgetLocalFile, saveLocalFile } from './core/localFiles'
 import { idbKeys } from './core/idb'
 import { downloadText } from './core/format'
+import { syncDesktopTheme } from './core/desktop'
 import { I18nProvider, resolveLocale, translate } from './i18n/index'
 import type { MessageKey } from './i18n/es'
 import type { BookRecord, LibraryEntry, Settings } from './core/types'
@@ -39,6 +40,7 @@ export default function App() {
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', settings.theme === 'industrial' ? '#201b29' : '#f6e7d0')
+    void syncDesktopTheme(settings.theme)
     saveSettings(settings)
   }, [settings])
 

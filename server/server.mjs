@@ -173,6 +173,12 @@ const asciiFallback = (name) => {
   return flat && flat !== 'libro' ? flat : 'libro.bin'
 }
 
+const DESKTOP_ORIGINS = new Set([
+  'http://tauri.localhost',
+  'https://tauri.localhost',
+  'tauri://localhost',
+])
+
 const sendJson = (res, status, body) => {
   const text = JSON.stringify(body)
   res.writeHead(status, {
@@ -394,7 +400,9 @@ export function createSharedServer({
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy': "default-src 'none'; sandbox",
-      'Cross-Origin-Resource-Policy': 'same-origin',
+      'Cross-Origin-Resource-Policy': res.getHeader('Access-Control-Allow-Origin')
+        ? 'cross-origin'
+        : 'same-origin',
     })
     if (headOnly) {
       res.end()
@@ -405,10 +413,36 @@ export function createSharedServer({
     stream.pipe(res)
   }
 
+  // CORS for the Tauri desktop app, whose origin is tauri.localhost. Browsers
+  // on the site itself stay same-origin and need no CORS headers.
+  const allowDesktopOrigin = (req, res) => {
+    const origin = req.headers.origin
+    if (typeof origin !== 'string' || !DESKTOP_ORIGINS.has(origin)) return false
+    res.setHeader('Access-Control-Allow-Origin', origin)
+    res.setHeader('Vary', 'Origin')
+    return true
+  }
+
   return createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://open-reader.local')
       const path = url.pathname
+      const cors = allowDesktopOrigin(req, res)
+
+      if (req.method === 'OPTIONS') {
+        if (!cors) {
+          res.writeHead(403)
+          res.end()
+          return
+        }
+        res.writeHead(204, {
+          'Access-Control-Allow-Methods': 'GET, POST, HEAD, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+          'Access-Control-Max-Age': '600',
+        })
+        res.end()
+        return
+      }
 
       if (path === '/api/books' || path === '/api/books/') {
         if (req.method === 'GET') {

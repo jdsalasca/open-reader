@@ -1,7 +1,7 @@
 {
   "name": "open-reader",
   "private": true,
-  "version": "1.15.0",
+  "version": "1.16.0",
   "type": "module",
   "description": "Lector de EPUB, MOBI y PDF en el navegador con notas, resaltados y marcadores. Sin cuentas, sin servidor.",
   "scripts": {
@@ -18,6 +18,7 @@
     "typecheck": "tsc -b --noEmit false --emitDeclarationOnly false"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.12.5",
     "@zip.js/zip.js": "^2.7.60",
     "fflate": "^0.8.2",
     "jspdf": "^3.0.4",

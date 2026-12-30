@@ -125,6 +125,7 @@ export const zh: Record<MessageKey, string> = {
   'settings.column': '栏宽',
   'settings.justify': '两端对齐',
   'settings.justifyHint': '仅当词间距均匀时才两端对齐，否则自动改为左对齐。',
+  'settings.desktopHint': '桌面应用通过安装新版本更新；书籍和笔记仍保存在本机。',
   'settings.hyphens': '自动断词',
   'wake.title': "保持屏幕常亮",
   'wake.on': "屏幕将保持常亮",

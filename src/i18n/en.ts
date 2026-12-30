@@ -129,6 +129,8 @@ export const en: Record<MessageKey, string> = {
   'settings.justify': 'Justify text',
   'settings.justifyHint':
     'Justified only while word spacing stays even; otherwise the paragraph falls back to left alignment.',
+  'settings.desktopHint':
+    'The desktop app updates by installing a new version; your books and notes stay saved here.',
   'settings.hyphens': 'Hyphenate',
   'wake.title': "Keep the screen on",
   'wake.on': "Screen stays on",
