@@ -433,6 +433,27 @@ kbd {
   border-radius: 50%;
 }
 
+/* Swatches are circles: same width and height, never stretched ovals. */
+.selbar .swatch {
+  width: 24px;
+  height: 24px;
+}
+
+.selbar__group {
+  gap: 7px;
+}
+
+@media (max-width: 720px) {
+  .selbar .swatch {
+    width: 22px;
+    height: 22px;
+  }
+
+  .selbar__group {
+    gap: 5px;
+  }
+}
+
 .selbar__action {
   border-radius: var(--r-pill);
   font-family: var(--f-ui);
