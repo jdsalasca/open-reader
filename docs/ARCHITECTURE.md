@@ -19,6 +19,7 @@ src/
     mark.ts               dibujo de resaltados y estilo de búsqueda
     quoteCard.ts          tarjeta de cita 1200×800 en canvas
     covers.ts             paleta estable de portadas (estantería y PDF)
+    optimizeBook.ts       optimización al compartir: imágenes, ZIP, FB2→FBZ
     exportPdf.ts          exportación A5: extracción, maquetación y jsPDF
     exportMarkdown.ts     notas → Markdown
     toc.ts                normalización del índice

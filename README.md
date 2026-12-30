@@ -40,10 +40,16 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
   y la portada ofrece **Continuar leyendo** con el último libro y su progreso.
 - **Estantería compartida.** Cualquiera puede dejar un libro en el servidor
   (máx. 20 MB; se guardan los últimos 10) y cualquiera puede verlo y abrirlo.
-  Al abrirlo se descarga una copia que queda en tu dispositivo —aunque la
-  estantería del servidor rote— y tus notas siguen siendo locales. El servidor
+  Al abrirlo se descarga una copia que queda en tu dispositivo -aunque la
+  estantería del servidor rote- y tus notas siguen siendo locales. El servidor
   solo acepta formatos de libro reales (comprueba los bytes mágicos) y sirve
   los archivos como descarga, nunca como página.
+- **Nombres limpios y libros más livianos.** Antes de subir, el navegador
+  recomprime las imágenes pesadas del EPUB (hasta 900 px) o del CBZ (hasta
+  1600 px), reempaqueta el ZIP y convierte los FB2 en FBZ; PDF, MOBI y AZW3 se
+  suben tal cual. En el servidor, un algoritmo determinista limpia los nombres
+  tipo libgen (`{autor}`, `(año, editorial)`, `{hash}`, `[serie]`, `libgen.li`)
+  y deriva título, autor y nombre de descarga.
 - **Tres idiomas.** Español, English y 简体中文, con detección automática del
   idioma del dispositivo. La tuerca de la portada cambia idioma y tema.
 - **Dos personalidades lofi.** *Papel* (claro): crema cálido con brillos
@@ -237,6 +243,8 @@ con `patch (open-reader)`:
 - En PDF la selección depende de la capa de texto que traiga el archivo; un PDF
   escaneado sin OCR no se puede resaltar.
 - La búsqueda dentro del libro no está disponible en PDF.
+- La optimización al compartir solo recomprime EPUB, CBZ y FB2; PDF, MOBI y
+  AZW3 se suben sin tocar y las imágenes PNG de los CBZ no se recomprimen.
 - La exportación a PDF usa IBM Plex Serif (OFL): cubre alfabetos latinos, griego
   y cirílico. Los libros en chino, árabe, hebreo o con emoji muestran un aviso y
   se descargan en su formato original.

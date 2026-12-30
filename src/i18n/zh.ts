@@ -221,6 +221,8 @@ export const zh: Record<MessageKey, string> = {
   'shared.share': "分享一本书",
   'shared.shareHint': "最大 20 MB · PDF、EPUB、MOBI、AZW3、FB2 或 CBZ",
   'shared.uploading': "正在上传 {name}…",
+  'shared.optimizing': "正在优化 {name}…",
+  'shared.uploadedSaved': "已分享并优化：{from} → {to}",
   'shared.open': "打开",
   'shared.opening': "正在打开…",
   'shared.empty': "还没有人分享书。",

@@ -70,9 +70,97 @@ export function cleanName(raw) {
   return name || 'libro'
 }
 
-export function titleOf(name) {
-  const base = name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim()
-  return base.slice(0, 120) || 'Sin título'
+const NOISE_WORDS = /\b(?:libgen(?:\.\w+)?|z-?lib(?:rary)?|1lib|annas?-?archive|epublibre|calibre)\b/gi
+const YEAR_PARENS = /\(\s*(?:1[4-9]|20)\d{2}(?:\s*,\s*[^()]*)?\s*\)/g
+const COPY_COUNTER = /\s*\(\s*\d{1,2}\s*\)\s*$/g
+const LEADING_SERIES = /^\s*\[[^\]]*\]\s*/
+const BRACE_GROUP = /\{[^{}]*\}/g
+const NAME_SUFFIX = /\.[A-Za-z0-9]{1,8}$/
+const EDGE_JUNK = /^[\s\-–—_,;:|."']+|[\s\-–—_,;:|."']+$/g
+
+/** Author hidden in libgen-style names: "Title{Author, First}(2014, Editor)". */
+export function authorOf(rawName) {
+  let base = String(rawName ?? '').split(/[\\/]/).pop() ?? ''
+  base = base.replace(NAME_SUFFIX, '')
+  for (const match of base.matchAll(/\{([^{}]*)\}/g)) {
+    const value = normalizeAuthor(match[1])
+    if (value) return value
+  }
+  return ''
+}
+
+function normalizeAuthor(raw) {
+  const value = String(raw ?? '')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (!value || value.length > 80) return ''
+  const letters = value.match(/[A-Za-z\u00c0-\u024f\u0400-\u04ff]/g) ?? []
+  if (letters.length < 2) return ''
+  if (/^[0-9a-f]{6,}$/i.test(value)) return ''
+  if (/^(?:unknown|desconocido|anonymous|anónimo|autor)$/i.test(value)) return ''
+  const comma = /^([^,]+),\s*(.+)$/.exec(value)
+  if (comma) {
+    const last = comma[1].trim()
+    const rest = comma[2].trim()
+    if (last && rest && last.split(/\s+/).length <= 4 && rest.split(/\s+/).length <= 5) {
+      return `${rest} ${last}`
+    }
+  }
+  return value
+}
+
+/**
+ * Deterministic display title from noisy upload filenames. Cleans libgen-style
+ * tags ({author}, {hash}, (year, publisher), [series], site names, copy
+ * counters) without touching legitimate parentheses like "(edición ilustrada)".
+ */
+export function titleOf(rawName) {
+  let name = String(rawName ?? '').split(/[\\/]/).pop() ?? ''
+  name = name.replace(NAME_SUFFIX, '')
+  name = name.replace(/[\u200b-\u200d\ufeff]/g, '')
+  name = name.replace(BRACE_GROUP, ' ')
+  name = name.replace(/_+/g, ' ')
+  let previous
+  do {
+    previous = name
+    name = name.replace(LEADING_SERIES, '')
+  } while (name !== previous)
+  name = name.replace(YEAR_PARENS, ' ')
+  name = name.replace(COPY_COUNTER, ' ')
+  name = name.replace(NOISE_WORDS, ' ')
+  name = name.replace(/\(\s*\)|\[\s*\]/g, ' ')
+  name = name.replace(/\s+/g, ' ').trim()
+  name = name.replace(EDGE_JUNK, '').replace(EDGE_JUNK, '').trim()
+  if (name.length > 120) {
+    const cut = name.slice(0, 121)
+    const space = cut.lastIndexOf(' ')
+    name = `${(space > 60 ? cut.slice(0, space) : name.slice(0, 120)).trim()}…`
+  }
+  return name || 'Sin título'
+}
+
+/** Clean download file name: "Title - Author.ext", no path or control chars. */
+export function fileNameOf(title, author, ext) {
+  const clean = (value) =>
+    String(value ?? '')
+      .replace(/[\u0000-\u001f\u007f]/g, '')
+      .replace(/[\\/:*?"<>|]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  let base = clean(title)
+  if (!base || base === 'Sin título') base = 'libro'
+  const by = clean(author)
+  if (by) base = `${base} - ${by}`
+  base =
+    base
+      .slice(0, 140)
+      .replace(/[. ]+$/g, '')
+      .trim() || 'libro'
+  const suffix = String(ext || 'bin')
+    .replace(/^\./, '')
+    .toLowerCase()
+  return `${base}.${suffix}`
 }
 
 const asciiFallback = (name) => {
@@ -112,15 +200,23 @@ export function createSharedServer({
   try {
     const raw = JSON.parse(readFileSync(indexFile, 'utf8'))
     if (Array.isArray(raw?.books)) {
-      books = raw.books.filter(
-        (item) =>
-          item &&
-          typeof item.id === 'string' &&
-          /^[a-f0-9]{16,64}$/.test(item.id) &&
-          typeof item.name === 'string' &&
-          typeof item.format === 'string' &&
-          existsSync(join(filesDir, `${item.id}.bin`)),
-      )
+      books = raw.books
+        .filter(
+          (item) =>
+            item &&
+            typeof item.id === 'string' &&
+            /^[a-f0-9]{16,64}$/.test(item.id) &&
+            typeof item.name === 'string' &&
+            typeof item.format === 'string' &&
+            existsSync(join(filesDir, `${item.id}.bin`)),
+        )
+        .map((item) => {
+          if (item.nameVersion === 2 && typeof item.author === 'string') return item
+          const ext = extensionOf(item.name) || String(item.format || 'bin').toLowerCase()
+          const title = titleOf(item.name)
+          const author = authorOf(item.name)
+          return { ...item, name: fileNameOf(title, author, ext), title, author, nameVersion: 2 }
+        })
     }
   } catch {
     books = []
@@ -159,6 +255,7 @@ export function createSharedServer({
     id: item.id,
     name: item.name,
     title: item.title,
+    author: item.author ?? '',
     format: item.format,
     size: item.size,
     uploadedAt: item.uploadedAt,
@@ -234,14 +331,18 @@ export function createSharedServer({
 
     const sha256 = hash.digest('hex')
     const id = sha256.slice(0, 24)
+    const title = titleOf(name)
+    const author = authorOf(name)
     const book = {
       id,
-      name,
-      title: titleOf(name),
+      name: fileNameOf(title, author, ext),
+      title,
+      author,
       format: FORMATS[ext],
       size,
       uploadedAt: new Date().toISOString(),
       sha256,
+      nameVersion: 2,
     }
 
     try {

@@ -119,3 +119,58 @@ test('compartir un libro rechaza formatos raros en el cliente y sube los válido
   expect(posts).toBe(1)
   expect(uploaded).toHaveLength(1)
 })
+
+test('optimiza al compartir: EPUB pesado y FB2 a FBZ', async ({ page }) => {
+  const uploads: { name: string; body: Buffer }[] = []
+  await page.route('**/api/books**', async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.pathname === '/api/books' && request.method() === 'GET') {
+      return route.fulfill({ json: { maxBytes: 20 * 1024 * 1024, maxItems: 10, books: [] } })
+    }
+    if (url.pathname === '/api/books' && request.method() === 'POST') {
+      const name = url.searchParams.get('name') ?? ''
+      uploads.push({ name, body: request.postDataBuffer() ?? Buffer.alloc(0) })
+      return route.fulfill({
+        status: 201,
+        json: sharedBook({
+          id: 'a'.repeat(24),
+          name,
+          title: 'Libro',
+          format: name.endsWith('.fbz') ? 'FB2' : 'EPUB',
+          url: `/api/books/${'a'.repeat(24)}`,
+        }),
+      })
+    }
+    return route.fulfill({ status: 404, json: { error: 'not_found' } })
+  })
+
+  await page.goto('/')
+  await expect(page.locator('.shared')).toBeVisible()
+
+  const heavyPath = path.resolve('tests/fixtures/pesado.epub')
+  const heavySize = fs.statSync(heavyPath).size
+  await page.locator('.shared input[type=file]').setInputFiles(heavyPath)
+  await expect(page.locator('.shared .notice--ok')).toContainText('→')
+  await expect.poll(() => uploads.length).toBe(1)
+  expect(uploads[0].name).toBe('pesado.epub')
+  expect(uploads[0].body.subarray(0, 2).toString()).toBe('PK')
+  expect(uploads[0].body.length).toBeLessThan(heavySize * 0.6)
+
+  // The optimized EPUB still opens in the reader.
+  const optimized = test.info().outputPath('optimizado.epub')
+  fs.writeFileSync(optimized, uploads[0].body)
+  await page.locator('input[accept*=".epub"]').first().setInputFiles(optimized)
+  await page.waitForSelector('foliate-view', { timeout: 30_000 })
+  await expect(page).toHaveTitle(/El libro pesado · Open Reader/, { timeout: 30_000 })
+  await page.locator('.topbar .topbar__left button').first().click()
+
+  // FB2 is packed as FBZ.
+  const fb2Path = path.resolve('tests/fixtures/mini.fb2')
+  const fb2Size = fs.statSync(fb2Path).size
+  await page.locator('.shared input[type=file]').setInputFiles(fb2Path)
+  await expect.poll(() => uploads.length).toBe(2)
+  expect(uploads[1].name).toBe('mini.fbz')
+  expect(uploads[1].body.subarray(0, 2).toString()).toBe('PK')
+  expect(uploads[1].body.length).toBeLessThan(fb2Size)
+})

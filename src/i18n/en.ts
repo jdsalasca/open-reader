@@ -227,6 +227,8 @@ export const en: Record<MessageKey, string> = {
   'shared.share': "Share a book",
   'shared.shareHint': "Max 20 MB · PDF, EPUB, MOBI, AZW3, FB2 or CBZ",
   'shared.uploading': "Uploading {name}…",
+  'shared.optimizing': "Optimizing {name}…",
+  'shared.uploadedSaved': "Book shared and optimized: {from} → {to}",
   'shared.open': "Open",
   'shared.opening': "Opening…",
   'shared.empty': "Nobody has shared a book yet.",

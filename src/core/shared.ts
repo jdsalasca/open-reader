@@ -2,6 +2,7 @@ export interface SharedBook {
   id: string
   name: string
   title: string
+  author?: string
   format: string
   size: number
   uploadedAt: string

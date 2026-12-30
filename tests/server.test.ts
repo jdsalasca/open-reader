@@ -1,11 +1,18 @@
 // @vitest-environment node
 // @ts-nocheck -- Node-oriented test: the app tsconfig ships DOM types only.
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { cleanName, createSharedServer, titleOf, validFile } from '../server/server.mjs'
+import {
+  authorOf,
+  cleanName,
+  createSharedServer,
+  fileNameOf,
+  titleOf,
+  validFile,
+} from '../server/server.mjs'
 
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n')
 const pdfBytes = (tag: string) => Buffer.concat([PDF, Buffer.from(tag)])
@@ -56,6 +63,36 @@ describe('magic-byte validation', () => {
     expect(cleanName('a\u0000b\nc.pdf')).toBe('abc.pdf')
     expect(cleanName('')).toBe('libro')
     expect(titleOf('Mi_libro-favorito.epub')).toBe('Mi libro-favorito')
+    expect(titleOf('Cien años de soledad (edición ilustrada).epub')).toBe(
+      'Cien años de soledad (edición ilustrada)',
+    )
+  })
+
+  it('cleans libgen-style file names deterministically', () => {
+    expect(
+      titleOf('El arte de amar{Erich Fromm}(2017, ePubLibre){93711207} libgen.li.epub'),
+    ).toBe('El arte de amar')
+    expect(authorOf('El arte de amar{Erich Fromm}(2017, ePubLibre){93711207} libgen.li.epub')).toBe(
+      'Erich Fromm',
+    )
+
+    const karamazov =
+      '[Clásica Maior - Clásica Maior] Los hermanos Karamázov{Dostoevsky, Fyodor Mikhailovich}(2013, Alba Editorial){6296436} libgen.li (1).azw3'
+    expect(titleOf(karamazov)).toBe('Los hermanos Karamázov')
+    expect(authorOf(karamazov)).toBe('Fyodor Mikhailovich Dostoevsky')
+    expect(fileNameOf(titleOf(karamazov), authorOf(karamazov), 'azw3')).toBe(
+      'Los hermanos Karamázov - Fyodor Mikhailovich Dostoevsky.azw3',
+    )
+
+    // Hash braces and site names never leak into the author or title.
+    expect(authorOf('Libro{12345678}(2020, Editorial){deadbeef} libgen.li.epub')).toBe('')
+    expect(titleOf('Libro{12345678}(2020, Editorial){deadbeef} libgen.li.epub')).toBe('Libro')
+    expect(titleOf('Algo (2019) [Serie] - libgen.li.epub')).toBe('Algo [Serie]')
+
+    // Long names are cut at a word boundary instead of mid-word.
+    const long = titleOf(`${'palabra '.repeat(30)}.epub`)
+    expect(long).toMatch(/^(palabra )+palabra…$/)
+    expect(long.length).toBeLessThanOrEqual(121)
   })
 })
 
@@ -146,6 +183,60 @@ describe('shared shelf API', () => {
     const list = await (await fetch(`${api.base}/api/books`)).json()
     expect(list.books.filter((x: { id: string }) => x.id === a.id)).toHaveLength(1)
     expect(list.books[0].id).toBe(a.id)
+  })
+
+  it('stores the cleaned title, author and file name on upload', async () => {
+    const res = await upload(
+      api.base,
+      'El arte de amar{Erich Fromm}(2017, ePubLibre){93711207} libgen.li.pdf',
+      pdfBytes('fromm'),
+    )
+    expect(res.status).toBe(201)
+    const created = await res.json()
+    expect(created).toMatchObject({
+      name: 'El arte de amar - Erich Fromm.pdf',
+      title: 'El arte de amar',
+      author: 'Erich Fromm',
+      format: 'PDF',
+    })
+    const file = await fetch(`${api.base}${created.url}`)
+    expect(file.headers.get('content-disposition')).toContain(
+      encodeURIComponent('El arte de amar - Erich Fromm.pdf'),
+    )
+  })
+
+  it('migrates old index entries to clean names on startup', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'open-reader-legacy-'))
+    const id = 'a'.repeat(24)
+    mkdirSync(join(dir, 'files'))
+    writeFileSync(join(dir, 'files', `${id}.bin`), pdfBytes('viejo'))
+    writeFileSync(
+      join(dir, 'index.json'),
+      JSON.stringify({
+        books: [
+          {
+            id,
+            name: 'El arte de amar{Erich Fromm}(2017, ePubLibre){93711207} libgen.li.pdf',
+            title: 'El arte de amar{Erich Fromm}(2017, ePubLibre){93711207} l',
+            format: 'PDF',
+            size: 123,
+            uploadedAt: '2026-01-01T00:00:00.000Z',
+          },
+        ],
+      }),
+    )
+    const legacy = await serve({ dataDir: dir, maxBytes: 2048, maxItems: 3 })
+    try {
+      const list = await (await fetch(`${legacy.base}/api/books`)).json()
+      expect(list.books[0]).toMatchObject({
+        name: 'El arte de amar - Erich Fromm.pdf',
+        title: 'El arte de amar',
+        author: 'Erich Fromm',
+      })
+    } finally {
+      await legacy.close()
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it('never lets a hostile filename escape the headers or the folder', async () => {

@@ -227,6 +227,8 @@ export const es = {
   'shared.share': "Compartir un libro",
   'shared.shareHint': "Máx. 20 MB · PDF, EPUB, MOBI, AZW3, FB2 o CBZ",
   'shared.uploading': "Subiendo {name}…",
+  'shared.optimizing': "Optimizando {name}…",
+  'shared.uploadedSaved': "Libro compartido y optimizado: {from} → {to}",
   'shared.open': "Abrir",
   'shared.opening': "Abriendo…",
   'shared.empty': "Todavía nadie ha compartido un libro.",

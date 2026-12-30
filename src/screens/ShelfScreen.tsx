@@ -66,9 +66,13 @@ export default function ShelfScreen({
   // --- shared shelf (server API; hidden when there is no backend nearby) ----
   const [shared, setShared] = useState<SharedList | null>(null)
   const [opening, setOpening] = useState<string | null>(null)
-  const [uploading, setUploading] = useState<{ name: string; progress: number } | null>(null)
+  const [uploading, setUploading] = useState<{
+    name: string
+    progress: number
+    phase: 'optimize' | 'upload'
+  } | null>(null)
   const [shareError, setShareError] = useState<MessageKey | null>(null)
-  const [shareOk, setShareOk] = useState(false)
+  const [shareOk, setShareOk] = useState<string | null>(null)
   const shareInput = useRef<HTMLInputElement | null>(null)
 
   const refreshShared = useCallback(async () => {
@@ -84,7 +88,7 @@ export default function ShelfScreen({
   }, [refreshShared])
 
   const shareFile = async (file: File) => {
-    setShareOk(false)
+    setShareOk(null)
     setShareError(null)
     const maxBytes = shared?.maxBytes ?? 20 * 1024 * 1024
     if (formatOf(file.name) === 'LIBRO' || file.size === 0) {
@@ -95,12 +99,24 @@ export default function ShelfScreen({
       setShareError('shared.tooBig')
       return
     }
-    setUploading({ name: file.name, progress: 0 })
+    setUploading({ name: file.name, progress: 0, phase: 'optimize' })
     try {
-      await uploadSharedBook(file, (progress) =>
-        setUploading((current) => (current ? { ...current, progress } : current)),
+      const { optimizeBook } = await import('../core/optimizeBook')
+      const optimized = await optimizeBook(file, (fraction) =>
+        setUploading((current) => (current ? { ...current, progress: fraction * 0.5 } : current)),
       )
-      setShareOk(true)
+      setUploading({ name: optimized.file.name, progress: 0.5, phase: 'upload' })
+      await uploadSharedBook(optimized.file, (progress) =>
+        setUploading((current) => (current ? { ...current, progress: 0.5 + progress * 0.5 } : current)),
+      )
+      setShareOk(
+        optimized.after < optimized.before
+          ? t('shared.uploadedSaved', {
+              from: bytes(optimized.before),
+              to: bytes(optimized.after),
+            })
+          : t('shared.uploaded'),
+      )
       await refreshShared()
     } catch (error) {
       const code = error instanceof SharedError ? error.code : 'server'
@@ -122,7 +138,7 @@ export default function ShelfScreen({
     if (opening) return
     setOpening(book.id)
     setShareError(null)
-    setShareOk(false)
+    setShareOk(null)
     try {
       const file = await downloadSharedBook(book)
       onOpenShared(file)
@@ -442,7 +458,7 @@ export default function ShelfScreen({
               >
                 <Icon name="upload" size={15} />{' '}
                 {uploading
-                  ? t('shared.uploading', {
+                  ? t(uploading.phase === 'optimize' ? 'shared.optimizing' : 'shared.uploading', {
                       name:
                         uploading.name.length > 24
                           ? `${uploading.name.slice(0, 22)}…`
@@ -483,7 +499,7 @@ export default function ShelfScreen({
             )}
             {shareOk && (
               <div className="notice notice--ok" role="status">
-                <span>{t('shared.uploaded')}</span>
+                <span>{shareOk}</span>
               </div>
             )}
             {shared.books.length === 0 ? (
@@ -493,7 +509,7 @@ export default function ShelfScreen({
                 {shared.books.map((book) => (
                   <li key={book.id} className="card shared-card">
                     <div className="card__body">
-                      <BookCover title={book.title} author="" />
+                      <BookCover title={book.title} author={book.author ?? ''} />
                       <div className="card__info">
                         <div className="card__top">
                           <span className="card__format">{book.format}</span>
@@ -501,7 +517,9 @@ export default function ShelfScreen({
                         </div>
                         <h3 className="card__title">{book.title}</h3>
                         <p className="card__author">
-                          {relativeTime(Date.parse(book.uploadedAt), locale)}
+                          {[book.author, relativeTime(Date.parse(book.uploadedAt), locale)]
+                            .filter(Boolean)
+                            .join(' · ')}
                         </p>
                       </div>
                     </div>
