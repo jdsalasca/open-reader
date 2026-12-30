@@ -85,6 +85,14 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
   tienen sentido en el navegador (Guardar offline y buscar actualización del
   service worker), usa la estantería compartida del servidor y no arrastra
   copias viejas de versiones anteriores.
+- **Libros mal convertidos, reflotados.** Al cargar un libro se detectan las
+  conversiones que parten cada línea impresa en un párrafo suelto (típico en
+  FB2 de OCR): si las líneas tienen ancho parecido y muchas terminan a mitad
+  de frase, se unen en párrafos reales, se reconstruyen las palabras cortadas
+  con guion y se respeta el diálogo, los títulos, las pausas y las citas. Los
+  libros con notas o marcadores conservan su estructura para no romper las
+  marcas; la justificación inteligente sigue actuando sobre los párrafos
+  reconstruidos.
 
 ## Empezar
 
@@ -270,6 +278,9 @@ marcados con `patch (open-reader)`:
 
 ## Límites conocidos
 
+- El reflujo estructural de libros con líneas rotas no se aplica si el libro
+  ya tiene notas o marcadores guardados, para no mover las marcas; en esos
+  casos solo actúa la justificación inteligente.
 - Sin DRM: los libros protegidos de tiendas no abren.
 - Las notas son locales por navegador; no hay sincronización entre dispositivos
   (el `.eridu` es el puente).

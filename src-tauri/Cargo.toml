@@ -1,6 +1,6 @@
 [package]
 name = "open-reader"
-version = "1.16.0"
+version = "1.17.0"
 description = "Lector de EPUB, MOBI y PDF con notas y marcadores"
 edition = "2021"
 

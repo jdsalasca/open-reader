@@ -9,6 +9,7 @@ import type {
 } from '../core/types'
 import { bookStyles, SPREAD_GAP, spreadNominalWidth } from '../core/reading'
 import { smartJustifyDocument } from '../core/justify'
+import { repairLineBrokenDocument } from '../core/reflow'
 import { drawAnnotation, searchDraw, searchDrawOptions } from '../core/mark'
 import {
   bookAuthor,
@@ -57,6 +58,7 @@ export interface FoliateHandlers {
 export interface FoliateOptions extends FoliateHandlers {
   file: File | null
   initialCfi: string
+  initialFraction?: number
   settings: Settings
   theme: ThemeMode
   annotations: Annotation[]
@@ -253,6 +255,14 @@ export function useFoliate(options: FoliateOptions) {
     painted.current.clear()
     drawn.current.clear()
 
+    // Books without annotations get line-broken paragraphs rebuilt in place.
+    // Existing CFIs would point to old paragraph indexes, so annotated books
+    // keep their structure (smart justification still smooths them).
+    const allowReflow = annotationsRef.current.length === 0
+    const repairedDocs = new WeakSet<Document>()
+    let initializing = true
+    let repairedOnOpen = false
+
     const emitSelection = (doc: Document, index: number, range: Range | null) => {
       const text = range ? range.toString().replace(/\s+/g, ' ').trim() : ''
       if (!range || !text) {
@@ -367,13 +377,23 @@ export function useFoliate(options: FoliateOptions) {
         settle = window.setTimeout(() => readSelection(doc, index), 120)
       })
       doc.addEventListener('keydown', (event) => handlers.current.onKeyDown(event as KeyboardEvent))
-      applySmartJustify([doc])
+      if (!view.isFixedLayout && allowReflow && !repairedDocs.has(doc)) {
+        repairedDocs.add(doc)
+        try {
+          if (repairLineBrokenDocument(doc) && initializing) repairedOnOpen = true
+        } catch (error) {
+          console.warn('[reflow]', error)
+        }
+      }
       doc.fonts?.ready
         .then(() => {
           if (!disposed && doc.defaultView) applySmartJustify([doc])
         })
         .catch(() => undefined)
-      requestAnimationFrame(() => redraw())
+      requestAnimationFrame(() => {
+        applySmartJustify([doc])
+        redraw()
+      })
     }
 
     const onRelocate = (event: Event) => {
@@ -460,6 +480,13 @@ export function useFoliate(options: FoliateOptions) {
           await view.goTo(0).catch(() => undefined)
         }
         if (disposed) return
+        initializing = false
+        // Merging paragraphs changes the DOM indexes an old CFI points to:
+        // resume by book fraction instead so the reader lands close by.
+        if (repairedOnOpen && (options.initialFraction ?? 0) > 0) {
+          await view.goToFraction(options.initialFraction ?? 0).catch(() => undefined)
+          if (disposed) return
+        }
         // the first section can finish loading before the renderer exposes its
         // contents, so paint once more now that the page is definitely there
         requestAnimationFrame(() => {

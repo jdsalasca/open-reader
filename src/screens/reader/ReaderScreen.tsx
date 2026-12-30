@@ -192,6 +192,7 @@ function ReaderBook({ file, bookId, settings, patchSettings, onExit, stored }: B
   const foliate = useFoliate({
     file,
     initialCfi: stored?.progress.cfi ?? '',
+    initialFraction: stored?.progress.fraction ?? 0,
     settings,
     theme: settings.theme,
     annotations,
