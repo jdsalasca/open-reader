@@ -38,7 +38,7 @@ export default function App() {
     root.dataset.theme = settings.theme
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', settings.theme === 'industrial' ? '#0f0e0c' : '#e7e0d2')
+      ?.setAttribute('content', settings.theme === 'industrial' ? '#201b29' : '#f6e7d0')
     saveSettings(settings)
   }, [settings])
 

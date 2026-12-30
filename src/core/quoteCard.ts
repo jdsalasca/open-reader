@@ -10,11 +10,12 @@ export interface QuoteCardOptions {
 
 const W = 1200
 const H = 800
-const PAPER = '#f7f2e6'
-const INK = '#241f19'
-const SOFT = '#5c5548'
-const MUTE = '#8b8170'
-const RULE = '#d8cfba'
+const PAPER = '#f6e7d0'
+const SHEET = '#fffcf4'
+const INK = '#33261c'
+const SOFT = '#5a4433'
+const MUTE = '#7e6451'
+const RULE = '#ead3b4'
 
 const wrap = (
   ctx: CanvasRenderingContext2D,
@@ -65,37 +66,63 @@ export async function drawQuoteCard(
     await document.fonts.ready
     await Promise.all([
       document.fonts.load('italic 46px Literata'),
-      document.fonts.load('20px "IBM Plex Mono"'),
+      document.fonts.load('600 21px "IBM Plex Sans"'),
+      document.fonts.load('600 18px Fraunces'),
       document.fonts.load('24px Literata'),
     ])
   } catch {
     /* fall back to whatever is loaded */
   }
 
+  // Warm lofi paper with soft peach / sky / lilac glows around the card.
   ctx.fillStyle = PAPER
   ctx.fillRect(0, 0, W, H)
+  const glow = (x: number, y: number, r: number, rgb: string) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r)
+    g.addColorStop(0, `rgba(${rgb}, 0.62)`)
+    g.addColorStop(0.65, `rgba(${rgb}, 0.22)`)
+    g.addColorStop(1, `rgba(${rgb}, 0)`)
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, W, H)
+  }
+  glow(110, 70, 520, '255, 158, 105')
+  glow(1110, 110, 480, '126, 178, 224')
+  glow(1040, 760, 500, '214, 146, 186')
+  glow(160, 760, 420, '252, 205, 110')
 
   // grain, so the card reads like paper and not like a screenshot
   ctx.save()
-  ctx.globalAlpha = 0.05
+  ctx.globalAlpha = 0.035
   ctx.fillStyle = INK
-  for (let i = 0; i < 2600; i++) {
+  for (let i = 0; i < 2200; i++) {
     const x = Math.random() * W
     const y = Math.random() * H
     ctx.fillRect(x, y, 1.5, 1.5)
   }
   ctx.restore()
 
+  // Soft ivory sheet card.
+  ctx.save()
+  ctx.shadowColor = 'rgba(122, 64, 34, 0.28)'
+  ctx.shadowBlur = 60
+  ctx.shadowOffsetY = 26
+  ctx.fillStyle = SHEET
+  ctx.beginPath()
+  ctx.roundRect(44, 44, W - 88, H - 88, 40)
+  ctx.fill()
+  ctx.restore()
   ctx.strokeStyle = RULE
   ctx.lineWidth = 2
-  ctx.strokeRect(44, 44, W - 88, H - 88)
+  ctx.beginPath()
+  ctx.roundRect(44, 44, W - 88, H - 88, 40)
+  ctx.stroke()
 
   const accent = HIGHLIGHT_COLORS[options.color]?.hex ?? HIGHLIGHT_COLORS.amber.hex
 
   const text = options.text.replace(/\s+/g, ' ').trim()
   let size = 46
   let lines: string[] = []
-  const maxWidth = 900
+  const maxWidth = 840
   const maxLines = 8
   for (;;) {
     ctx.font = `italic ${size}px Literata, Georgia, serif`
@@ -107,49 +134,49 @@ export async function drawQuoteCard(
 
   const lineHeight = size * 1.42
   const block = lines.length * lineHeight
-  const blockTop = 170 + Math.max(0, (420 - block) / 2)
+  const blockTop = 150 + Math.max(0, (390 - block) / 2)
 
   ctx.fillStyle = accent
-  ctx.fillRect(92, blockTop - 16, 10, Math.min(420, block + 34))
+  ctx.beginPath()
+  ctx.roundRect(110, blockTop - 14, 9, Math.min(390, block + 30), 5)
+  ctx.fill()
 
   let y = blockTop + size * 0.85
 
   ctx.fillStyle = INK
   ctx.textBaseline = 'alphabetic'
   for (const line of lines) {
-    ctx.fillText(line, 132, y)
+    ctx.fillText(line, 152, y)
     y += lineHeight
   }
 
-  ctx.fillStyle = accent
-  ctx.fillRect(92, 636, 46, 3)
+  // Divider and attribution.
+  ctx.fillStyle = RULE
+  ctx.fillRect(110, 610, 140, 2)
 
   ctx.fillStyle = INK
-  ctx.font = '500 19px "IBM Plex Mono", monospace'
-  const author = (options.author || 'Autor desconocido').toUpperCase()
-  if ('letterSpacing' in ctx) {
-    ;(ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '3px'
-  }
-  ctx.fillText(author, 92, 690)
+  ctx.font = '600 21px "IBM Plex Sans", system-ui, sans-serif'
+  ctx.fillText(options.author || 'Autor desconocido', 110, 656)
 
-  ctx.font = 'italic 23px Literata, Georgia, serif'
-  if ('letterSpacing' in ctx) {
-    ;(ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px'
-  }
   ctx.fillStyle = SOFT
+  ctx.font = 'italic 23px Literata, Georgia, serif'
   const title =
     options.title.length > 62 ? `${options.title.slice(0, 60)}…` : options.title
-  ctx.fillText(title, 92, 728)
+  ctx.fillText(title, 110, 694)
 
-  ctx.fillStyle = MUTE
-  ctx.font = '13px "IBM Plex Mono", monospace'
+  // Wordmark and site, right aligned.
   ctx.textAlign = 'right'
-  ctx.fillText('OPEN READER', W - 92, 690)
-  ctx.fillText('open-reader.eridu.top', W - 92, 712)
-  ctx.textAlign = 'left'
-
   ctx.fillStyle = accent
-  ctx.fillRect(W - 92 - 8, 60, 8, 8)
+  ctx.beginPath()
+  ctx.arc(W - 110, 640, 7, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = INK
+  ctx.font = '600 19px Fraunces, Georgia, serif'
+  ctx.fillText('Open Reader', W - 128, 647)
+  ctx.fillStyle = MUTE
+  ctx.font = '14px "IBM Plex Sans", system-ui, sans-serif'
+  ctx.fillText('open-reader.eridu.top', W - 110, 675)
+  ctx.textAlign = 'left'
 }
 
 export function downloadCanvas(canvas: HTMLCanvasElement, filename: string): void {

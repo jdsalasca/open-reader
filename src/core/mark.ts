@@ -65,4 +65,4 @@ export function drawAnnotation(
 
 /** How search hits are marked in the page: a quiet accent box. */
 export const searchDraw = Overlayer.outline
-export const searchDrawOptions = { color: '#a8492a', width: 2, radius: 2 }
+export const searchDrawOptions = { color: '#b84a24', width: 2, radius: 3 }

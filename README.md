@@ -123,9 +123,9 @@ archivos clásico y el clic vuelve a abrir el diálogo.
 
 ## App de escritorio (Windows)
 
-Ya hay un binario listo en el repo: **`release/OpenReader.exe`** (5,3 MB,
-portable, sin instalación). Doble clic y abre el lector en su propia ventana con
-WebView2.
+Ya hay un binario listo en el repo: **`release/OpenReader.exe`** (portable, sin
+instalación, con el diseño lofi actual). Doble clic y abre el lector en su
+propia ventana con WebView2.
 
 Para reconstruirlo:
 
@@ -208,7 +208,7 @@ src/
   screens/     estantería y pantalla de lectura (barra, panel, pie)
   ui/          controles y diálogo reutilizables
   styles/      SCSS: tokens, base, shelf, reader, panels, gutter, popover, decor
-  vendor/      foliate-js (MIT) con tres parches documentados
+  vendor/      foliate-js (MIT) con cuatro parches documentados
 tests/         vitest: almacenamiento, índice, Markdown, handles, plugins
 ```
 
