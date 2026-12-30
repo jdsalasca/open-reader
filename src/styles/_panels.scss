@@ -263,8 +263,9 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
   overflow-wrap: anywhere;
-  font-size: 0.87rem;
-  line-height: 1.4;
+  font-family: var(--f-read);
+  font-size: 0.9rem;
+  line-height: 1.45;
   quotes: '«' '»';
 }
 
@@ -410,8 +411,10 @@
 
 .mark__tools {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, 32px);
   align-content: start;
+  justify-content: end;
+  gap: 2px;
 }
 
 .mark--bookmark .mark__body {
@@ -554,36 +557,49 @@
 }
 
 .field input[type='range'] {
-  height: 16px;
+  height: 22px;
   appearance: none;
   background: transparent;
   cursor: pointer;
 
   &::-webkit-slider-runnable-track {
-    height: 3px;
-    background: var(--rule);
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: linear-gradient(
+      90deg,
+      var(--accent) 0 var(--p, 0%),
+      var(--rule-2) var(--p, 0%) 100%
+    );
   }
 
   &::-webkit-slider-thumb {
-    width: 12px;
-    height: 12px;
-    margin-top: -4.5px;
-    border-radius: 1px;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border: 0;
+    border-radius: 50%;
     appearance: none;
-    background: var(--ink);
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
   }
 
   &::-moz-range-track {
-    height: 3px;
-    background: var(--rule);
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: linear-gradient(
+      90deg,
+      var(--accent) 0 var(--p, 0%),
+      var(--rule-2) var(--p, 0%) 100%
+    );
   }
 
   &::-moz-range-thumb {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     border: 0;
-    border-radius: 1px;
-    background: var(--ink);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
   }
 }
 
@@ -666,6 +682,10 @@
 
   .rail__close {
     display: grid;
+  }
+
+  .rail__collapse {
+    display: none;
   }
 
   .rail-backdrop {

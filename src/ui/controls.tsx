@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 export function Segmented<T extends string>({
   value,
@@ -48,6 +48,7 @@ export function Slider({
   suffix: string
   onChange: (value: number) => void
 }) {
+  const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
   return (
     <label className="field">
       <span className="field__label">
@@ -60,6 +61,7 @@ export function Slider({
         max={max}
         step={step}
         value={value}
+        style={{ '--p': `${Math.min(100, Math.max(0, pct))}%` } as CSSProperties}
         onChange={(event) => onChange(Number(event.target.value))}
       />
     </label>

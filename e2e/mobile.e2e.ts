@@ -98,12 +98,31 @@ test.describe('lectura en celular', () => {
   test('A+ agranda la letra y Ajustes permite volver a páginas', async ({ page }) => {
     await openBook(page, BOOK)
     await page.locator('.more > button').click()
+    // The menu is opaque so the page text cannot bleed through it.
+    const menuAlpha = await page.locator('.menu').evaluate((el) => {
+      const parts = getComputedStyle(el).backgroundColor.match(/[\d.]+/g)?.map(Number) ?? []
+      return parts.length > 3 ? parts[3] : 1
+    })
+    expect(menuAlpha).toBe(1)
     await page.locator('.menu__step').nth(1).click()
     await expect(page.locator('.menu__size-value')).toHaveText('125%')
     await page.keyboard.press('Escape')
 
     await page.getByTitle('Panel lateral').click()
     await page.getByRole('tab', { name: 'Ajustes' }).click()
+    // Overlay panel: solid surface, touch-sized close, no floating collapse tab.
+    await expect(page.locator('.rail__close')).toBeVisible()
+    await expect(page.locator('.rail__collapse')).toBeHidden()
+    const panelAlpha = await page.locator('.rail').evaluate((el) => {
+      const parts = getComputedStyle(el).backgroundColor.match(/[\d.]+/g)?.map(Number) ?? []
+      return parts.length > 3 ? parts[3] : 1
+    })
+    expect(panelAlpha).toBe(1)
+    const sliderFill = await page
+      .locator('.field input[type=range]')
+      .first()
+      .evaluate((el) => getComputedStyle(el).getPropertyValue('--p').trim())
+    expect(sliderFill).toMatch(/%$/)
     await page.getByRole('button', { name: 'Páginas', exact: true }).click()
     const flow = () =>
       page.evaluate(

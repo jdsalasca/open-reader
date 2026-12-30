@@ -69,6 +69,11 @@ sale de tu equipo: no hay cuentas, no hay servidor y no hay subida.
   (oscura): ciruela profundo con lucecitas y brillos tenues, acento durazno y
   la página también oscura. Las portadas usan terracota, azul empolvado,
   miel, malva, ciruela y violeta (sin verdes industriales).
+- **Detalles prolijos.** Menús, panel lateral y barra de selección usan fondos
+  sólidos para que el texto de la página no se transparente; los deslizadores
+  de Ajustes comparten el pulgar redondo y el relleno acento de la barra de
+  progreso; en el celular los botones miden 40 px, el panel no deja pestañas
+  sueltas y los diálogos ocultan las indicaciones de teclado.
 
 ## Empezar
 
