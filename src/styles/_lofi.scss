@@ -470,3 +470,79 @@ kbd {
   font-family: var(--f-ui);
   font-size: 11px;
 }
+
+/* --- remaining corners and lists ----------------------------------------- */
+
+.mark {
+  border-color: color-mix(in srgb, var(--rule) 60%, transparent);
+  background: color-mix(in srgb, var(--bg-2) 70%, transparent);
+}
+
+.mark__meta,
+.search__meta,
+.toc__node > .toc__item,
+.panel__foot {
+  font-family: var(--f-ui);
+}
+
+.mark__meta,
+.search__meta {
+  font-size: 11px;
+}
+
+.search input {
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--rule) 85%, transparent);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--sheet) 65%, transparent);
+  color: var(--ink);
+}
+
+.search__group h3 {
+  color: var(--ink-2);
+  font-family: var(--f-ui);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.search__group button {
+  border-radius: var(--r-sm);
+}
+
+.comment-bubble {
+  width: 24px;
+  height: 22px;
+  border-radius: var(--r-pill);
+}
+
+.gutter__toggle,
+.gutter__toggle--mini {
+  border-radius: var(--r-pill);
+}
+
+.rail__collapse,
+.rail__handle {
+  border-radius: var(--r-pill);
+}
+
+.storage__bar {
+  border-radius: var(--r-pill);
+
+  span {
+    border-radius: var(--r-pill);
+  }
+}
+
+.shared__empty {
+  padding: 22px;
+  border: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--sheet) 55%, transparent);
+  color: var(--ink-3);
+}
+
+.drop-veil {
+  border: 0;
+  font-family: var(--f-ui);
+  font-size: 0.95rem;
+}
